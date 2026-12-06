@@ -84,4 +84,58 @@ end
 instantiate_with_dimension(constructor, n, ::MultiObjectiveProblems.CoupledDimension) =
     constructor(nvar=n)
 
+# Families and test selection. A family is one file `src/problems/<stem>.jl`;
+# `MO_FAMILIES` (empty, `all`, or comma-separated stems) selects the families
+# whose problems the generic suites sweep and whose `test/families/<stem>.jl`
+# runs. The CI computes it from the diff with `.github/scripts/select_tests.py`.
+
+const SRC = joinpath(pkgdir(MultiObjectiveProblems), "src")
+
+const FAMILIES = sort!([splitext(file)[1] for file in readdir(joinpath(SRC, "problems"))
+                        if endswith(file, ".jl")])
+
+# Files that define the methods of a problem's constructor.
+function constructor_files(name::AbstractString)
+    constructor = getfield(MultiObjectiveProblems, Symbol(name))
+    return unique!([String(Base.functionloc(m)[1]) for m in methods(constructor)])
+end
+
+# The family whose file defines every method of the constructor, or `nothing`
+# when there is no single such file; the family map test then fails, and the
+# problem is swept under every selection.
+function problem_family(name::AbstractString)
+    files = constructor_files(name)
+    length(files) == 1 || return nothing
+    file = only(files)
+    basename(dirname(file)) == "problems" || return nothing
+    stem = splitext(basename(file))[1]
+    return stem in FAMILIES ? stem : nothing
+end
+
+const FAMILY_OF = Dict{String, Union{Nothing, String}}(
+    name => problem_family(name) for name in keys(MultiObjectiveProblems.META))
+
+# An unknown stem is an error, not an empty selection.
+function parse_families(value::AbstractString)
+    requested = sort!(unique!([String(strip(s)) for s in split(value, ',') if !isempty(strip(s))]))
+    (isempty(requested) || "all" in requested) && return copy(FAMILIES)
+    unknown = setdiff(requested, FAMILIES)
+    isempty(unknown) || throw(ArgumentError(
+        "MO_FAMILIES: unknown famil$(length(unknown) == 1 ? "y" : "ies") " *
+        "$(join(unknown, ", ")); the families are the stems of src/problems/*.jl: " *
+        join(FAMILIES, ", ")))
+    return requested
+end
+
+const SELECTED_FAMILIES = parse_families(get(ENV, "MO_FAMILIES", ""))
+
+selected_families() = SELECTED_FAMILIES
+full_selection() = SELECTED_FAMILIES == FAMILIES
+
+# Problems of the selected families, sorted; a problem without a family is
+# always included.
+selected_problems() = sort!([name for (name, family) in FAMILY_OF
+                             if isnothing(family) || family in SELECTED_FAMILIES])
+selected_problems(names) = filter(in(Set(selected_problems())), names)
+
 end # module

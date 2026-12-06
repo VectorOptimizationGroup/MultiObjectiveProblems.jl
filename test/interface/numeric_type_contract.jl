@@ -74,8 +74,10 @@ end
         end
     end
 
-    # Every problem that registers Hessians, at its default dimensions.
-    @testset "Hessian types: $(name)" for name in filter_problems(has_hessian = true)
+    # Every problem of the selected families that registers Hessians, at its
+    # default dimensions.
+    @testset "Hessian types: $(name)" for name in
+            TestUtils.selected_problems(filter_problems(has_hessian = true))
         prob = getfield(MultiObjectiveProblems, Symbol(name))()
         for T in (Float32, Float64, BigFloat)
             _test_hessian_types(prob, T)

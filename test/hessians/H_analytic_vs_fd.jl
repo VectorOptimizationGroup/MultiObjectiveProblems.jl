@@ -28,8 +28,9 @@ function check_hessian_row(prob, name, x, k, i)
     @test ok
 end
 
+# Problems of the selected families.
 @testset "Hessian: analytic vs FD" begin
-    names = MultiObjectiveProblems.filter_problems(has_hessian=true)
+    names = TestUtils.selected_problems(MultiObjectiveProblems.filter_problems(has_hessian=true))
     for name in names
         meta = MultiObjectiveProblems.META[name]
         variable = !(meta.dimension isa FixedDimension)

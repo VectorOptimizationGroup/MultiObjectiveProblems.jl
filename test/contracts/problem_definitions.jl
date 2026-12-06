@@ -97,8 +97,9 @@ function _test_default_metadata(prob, meta)
     end
 end
 
+# Problems of the families selected by `MO_FAMILIES` (all by default).
 @testset "Problem definition contracts" begin
-    for name in sort(get_problem_names())
+    for name in TestUtils.selected_problems()
         @testset "$name default" begin
             meta = META[name]
             @test meta.dimension isa AbstractDimensionSpec
@@ -111,7 +112,7 @@ end
         end
     end
 
-    for name in sort(get_problem_names())
+    for name in TestUtils.selected_problems()
         meta = META[name]
         meta.dimension isa FixedDimension && continue
         for n in TestUtils.dims()
@@ -137,53 +138,4 @@ end
     @test_throws BoundsError eval_c(unconstrained, xu, 1)
     @test_throws ErrorException eval_constraint_jacobian(unconstrained, xu)
     @test_throws ErrorException eval_constraint_hessian(unconstrained, xu)
-end
-
-@testset "LTDZ naming and corrected formulation" begin
-    canonical = LTDZ1()
-    alias = LTDZ()
-
-    @test canonical.name == "LTDZ1"
-    @test alias.name == canonical.name
-    @test eval_f(alias, [0.25, 0.5, 0.75]) ≈ eval_f(canonical, [0.25, 0.5, 0.75])
-
-    # Huband et al.'s corrected third objective omits the extra cosine factor
-    # printed in Equation (8) of Laumanns et al.
-    @test eval_f(canonical, [1.0, 0.0, 0.0]) ≈ [-3.0, -3.0, -2.0]
-    @test eval_jacobian(canonical, [0.0, 0.0, 0.0]) ≈ [
-        0.0 0.0 1.0
-        0.0 π / 2 0.0
-        π / 2 0.0 0.0
-    ]
-end
-
-@testset "MLF source conventions" begin
-    mlf1 = MLF1()
-    @test mlf1.bounds == ([0.0], [20.0])
-    @test eval_f(mlf1, [0.0]) ≈ [0.0, 1.0]
-
-    mlf2 = MLF2()
-    @test isnothing(mlf2.bounds)
-
-    # The implemented minimization objectives negate the source maximization
-    # objectives, without changing the Pareto-optimal decision set.
-    @test eval_f(mlf2, [1.0, 2.0]) ≈ -[4.66, 4.35]
-end
-
-@testset "PNR source conventions" begin
-    pnr = PNR()
-    @test isnothing(pnr.bounds)
-    @test eval_f(pnr, [0.0, 0.0]) ≈ [20.0, 0.0]
-end
-
-@testset "SP1 source conventions" begin
-    sp1 = SP1()
-    @test isnothing(sp1.bounds)
-    @test eval_f(sp1, [5 / 3, 7 / 3]) ≈ [8 / 9, 8 / 9]
-end
-
-@testset "SSFYY2 source conventions" begin
-    ssfyy2 = SSFYY2()
-    @test isnothing(ssfyy2.bounds)
-    @test eval_f(ssfyy2, [0.0]) ≈ [0.0, 16.0]
 end

@@ -7,6 +7,18 @@ and releases follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Added
+
+- Analytical objective Hessians for `MGH9`, `MGH16`, `MGH26` and `MGH33`;
+  `filter_problems(has_hessian = true)` includes them.
+
+### Fixed
+
+- `DD1`: in `BigFloat`, the gradient and Hessian of the second objective
+  differed from the implemented objective by about 6e-17 (relative), because
+  their constants were rounded separately; they are now exact. `Float32` and
+  `Float64` results are unchanged.
+
 ## [0.1.1] - 2026-11-17
 
 ### Added

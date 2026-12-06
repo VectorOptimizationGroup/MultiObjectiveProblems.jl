@@ -8,6 +8,14 @@ on:
       - "*"
   pull_request:
   workflow_dispatch:
+    inputs:
+      families:
+        description: >-
+          Families to test: empty for the diff against main, `all`, or
+          comma-separated stems of src/problems/*.jl (e.g. mgh1981,zdt2000)
+        required: false
+        default: ""
+        type: string
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -19,8 +27,42 @@ permissions:
   id-token: write # Codecov authenticates the upload through OIDC; no token secret.
 
 jobs:
+  # Families touched by the change (DEC-023): a family's own files select it,
+  # shared code or an unmapped file selects all, documentation alone selects none.
+  # Rules in .github/scripts/select_tests.py.
+  detect:
+    name: Select tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      run: ${{ steps.select.outputs.run }}
+      full: ${{ steps.select.outputs.full }}
+      families: ${{ steps.select.outputs.families }}
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Test the selection script
+        run: python3 .github/scripts/test_select_tests.py
+
+      - name: Select test families
+        id: select
+        env:
+          EVENT: ${{ github.event_name }}
+          REF_TYPE: ${{ github.ref_type }}
+          BEFORE: ${{ github.event.before }}
+          SHA: ${{ github.sha }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          DISPATCH_FAMILIES: ${{ inputs.families }}
+        run: python3 .github/scripts/select_tests.py --github
+
   test:
     name: Julia ${{ matrix.version }} - ${{ matrix.os }} - MO_FAST=${{ matrix.fast }}
+    needs: detect
+    if: needs.detect.outputs.run == 'true'
     runs-on: ${{ matrix.os }}
     timeout-minutes: 60
     strategy:
@@ -35,7 +77,8 @@ jobs:
           # Fast suite on the current stable release for the other platforms.
           - { version: "1", os: windows-latest, fast: "1", coverage: false }
           - { version: "1", os: macos-latest, fast: "1", coverage: false }
-          # Full dimension set on the LTS, which runs it fastest; coverage is measured here.
+          # Full dimension set on the LTS, which runs it fastest; coverage is
+          # measured here, and uploaded only when every family is tested.
           - { version: "1.10", os: ubuntu-latest, fast: "0", coverage: true }
 
     steps:
@@ -56,16 +99,17 @@ jobs:
       - name: Run tests
         uses: julia-actions/julia-runtest@v1
         with:
-          coverage: ${{ matrix.coverage }}
+          coverage: ${{ matrix.coverage && needs.detect.outputs.full == 'true' }}
         env:
           MO_FAST: ${{ matrix.fast }}
+          MO_FAMILIES: ${{ needs.detect.outputs.families }}
 
       - name: Process coverage
-        if: matrix.coverage
+        if: matrix.coverage && needs.detect.outputs.full == 'true'
         uses: julia-actions/julia-processcoverage@v1
 
       - name: Upload coverage to Codecov
-        if: matrix.coverage
+        if: matrix.coverage && needs.detect.outputs.full == 'true'
         uses: codecov/codecov-action@v5
         with:
           files: lcov.info

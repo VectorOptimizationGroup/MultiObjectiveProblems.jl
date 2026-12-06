@@ -36,16 +36,9 @@ function main(args)
     mscale = get(opts, "mutant-scale", "0.05")
     go("clean-AP", "AP", ["--scale", scale], s -> s["pass"])
     go("clean-SELFTEST", "SELFTEST", ["--scale", scale], s -> s["pass"])
-    # DD1, finding of phase 0: ∇²f₂ uses T(0.06) where f₂ has T(0.01)·d³, a
-    # constant written differently (relative 5.8e-17, invisible in Float64). The
-    # battery must flag exactly that: constant band in e_exata (and e_df), the
-    # gradient coherent with the Hessian, nothing else.
-    go("clean-DD", "DD", ["--scale", scale], s -> begin
-        f = s["flags"]
-        f["const_band"] == 1 && f["exact_fail"] == 0 && f["grad_fail"] == 0 &&
-            f["grad_const_band"] == 0 && f["e64_fail"] == 0 &&
-            isempty(s["structural_failures"]) && isempty(s["ad_copy_failures"]) && s["probe_ok"]
-    end)
+    # DD1: since the constants of ∇f₂ and ∇²f₂ are written as in f₂ (T(3)·T(0.01),
+    # T(6)·T(0.01)), the Hessian is exact in BigFloat as well.
+    go("clean-DD", "DD", ["--scale", scale], s -> s["pass"])
     for (name, m) in sort(collect(MUTANTS); by = first)
         go("mutant-$name", "AP", ["--scale", mscale, "--problems", "AP1", "--mutant", name], m.expect)
     end

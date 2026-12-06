@@ -37,8 +37,8 @@ function DD1()
         grad[1] = T(3)
         grad[2] = T(2)
         grad[3] = -one(T) / T(3)
-        grad[4] = T(0.03) * d2
-        grad[5] = -T(0.03) * d2
+        grad[4] = T(3) * T(0.01) * d2
+        grad[5] = -T(3) * T(0.01) * d2
         return grad
     end
 
@@ -52,7 +52,7 @@ function DD1()
 
     d2f2_dx2 = function (H::AbstractMatrix{T}, x::AbstractVector{T}) where {T <: AbstractFloat}
         fill!(H, zero(T))
-        curvature = T(0.06) * (x[4] - x[5])
+        curvature = T(6) * T(0.01) * (x[4] - x[5])
         H[4, 4] = curvature
         H[4, 5] = -curvature
         H[5, 4] = -curvature

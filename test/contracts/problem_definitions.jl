@@ -15,7 +15,9 @@ function _test_derivative_collection(derivative, expected_rows)
     _test_function_collection(derivative, expected_rows)
 end
 
-function _test_problem_shape(prob)
+# `prob` is not specialized on: compiling these helpers for each problem type
+# took two thirds of this suite's time.
+function _test_problem_shape(@nospecialize(prob))
     @test prob.nvar >= 1
     @test prob.nobj >= 1
     _test_function_collection(prob.f, prob.nobj)
@@ -68,7 +70,7 @@ function _test_problem_shape(prob)
     end
 end
 
-function _test_default_metadata(prob, meta)
+function _test_default_metadata(@nospecialize(prob), meta)
     @test prob.name == meta.name
     @test prob.nvar == default_nvar(meta)
     @test prob.nobj == default_nobj(meta)

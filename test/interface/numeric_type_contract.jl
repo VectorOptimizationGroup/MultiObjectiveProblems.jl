@@ -1,12 +1,14 @@
 using Test
 using MultiObjectiveProblems
 
-function _interior_point(prob, ::Type{T}) where {T <: AbstractFloat}
+function _interior_point(@nospecialize(prob), ::Type{T}) where {T <: AbstractFloat}
     lower, upper = recommended_bounds(prob)
     return [(T(lower[i]) + T(upper[i])) / T(2) for i in 1:prob.nvar]
 end
 
-function _test_objective_and_jacobian_types(prob, ::Type{T}) where {T <: AbstractFloat}
+# `prob` is not specialized on in these helpers: compiling them for each problem
+# type, whose closures make it large, cost ~6 s per float type for `MGH9`.
+function _test_objective_and_jacobian_types(@nospecialize(prob), ::Type{T}) where {T <: AbstractFloat}
     x = _interior_point(prob, T)
 
     values = MultiObjectiveProblems.eval_f(prob, x)
@@ -40,7 +42,7 @@ function _test_objective_and_jacobian_types(prob, ::Type{T}) where {T <: Abstrac
     @test length(row_buffer) == prob.nvar
 end
 
-function _test_hessian_types(prob, ::Type{T}) where {T <: AbstractFloat}
+function _test_hessian_types(@nospecialize(prob), ::Type{T}) where {T <: AbstractFloat}
     x = _interior_point(prob, T)
 
     Hs = MultiObjectiveProblems.eval_hessian(prob, x)

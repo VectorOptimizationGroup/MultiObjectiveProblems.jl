@@ -14,15 +14,26 @@ function grid_points(prob::MultiObjectiveProblem)
     return [collect(p) for p in Iterators.product(levels...)]
 end
 
+# This check is light: it catches regressions. The heavy verification (every
+# objective, every allowed dimension, faces, vertices and singular sets) is the
+# battery in `dev/hessian-battery/`. Its cost is bounded by a general rule, not
+# by problem: the extended-precision difference takes O(nvar²) objective
+# evaluations in `BigFloat` per objective, so it is computed for every objective
+# when `nobj <= 3`, and otherwise for the first, the middle and the last.
+fd_objectives(nobj) = nobj <= 3 ? (1:nobj) : unique((1, cld(nobj, 2), nobj))
+
 # Checks one objective Hessian at `x`: the buffer is pre-filled with `NaN`, so an
-# entry the closure never writes is caught; the result must be exactly symmetric
-# and agree with the extended-precision central difference.
-function check_hessian_row(prob, name, x, k, i)
-    fi = y -> MultiObjectiveProblems.eval_f(prob, y, i)
+# entry the closure never writes is caught, and the result must be exactly
+# symmetric; with `fd`, it must also agree with the extended-precision central
+# difference. `prob` is not specialized on: compiling this function for each
+# problem type would dominate the run time.
+function check_hessian_row(@nospecialize(prob), name, x, k, i; fd = true)
     Hx = fill(NaN, prob.nvar, prob.nvar)
     MultiObjectiveProblems.eval_hessian_row!(Hx, prob, x, i)
     @test !any(isnan, Hx)
     @test issymmetric(Hx)
+    fd || return
+    fi = y -> MultiObjectiveProblems.eval_f(prob, y, i)
     ok, relerr = TestUtils.check_hessian(fi, Hx, x)
     @info "Hessian check" name=name n=prob.nvar obj=i point=k relerr=relerr
     @test ok
@@ -50,8 +61,9 @@ end
                     if isnothing(prob.hessian)
                         continue
                     end
+                    sampled = fd_objectives(prob.nobj)
                     for (k, x) in enumerate(grid_points(prob)), i in 1:prob.nobj
-                        check_hessian_row(prob, name, x, k, i)
+                        check_hessian_row(prob, name, x, k, i; fd = i in sampled)
                     end
                 end
             end
@@ -68,8 +80,9 @@ end
                 if isnothing(prob.hessian)
                     continue
                 end
+                sampled = fd_objectives(prob.nobj)
                 for (k, x) in enumerate(grid_points(prob)), i in 1:prob.nobj
-                    check_hessian_row(prob, name, x, k, i)
+                    check_hessian_row(prob, name, x, k, i; fd = i in sampled)
                 end
             end
         end

@@ -4,7 +4,10 @@
 #
 # Dimensions: MGH9 fixed (3, 15); MGH16 nvar = 4, nobj in {4, 5, 10, ..., 100};
 # MGH26 coupled nobj = nvar, with nvar = 1 (the smallest the constructor
-# accepts, outside the automatic set) added to {2, 3, 4, 5, 10, ..., 100};
+# accepts, outside the automatic set) added to {2, 3, 4, 5, 10, 20, 30, 50}:
+# nvar = 100 is left out (nobj = 100 objectives, each with a 512-bit DFf of
+# ~8 s at n = 100, i.e. ~780 s of CPU per point and ~6 h of wall time on 12
+# cores for the 366 points; n = 50 runs the same loop assembly);
 # MGH33 independent (nvar or nobj varied with the other at its default 10).
 #
 # Special points (not singular): places where factors of the Hessian vanish or
@@ -42,9 +45,9 @@ Family(
         ProblemSpec(name = "MGH9", special_points = _mgh9_special),
         ProblemSpec(name = "MGH16"),
         ProblemSpec(name = "MGH26",
-            dims = vcat([(nvar = 1,)], auto_dims("MGH26")),
+            dims = vcat([(nvar = 1,)], filter(d -> d.nvar <= 50, auto_dims("MGH26"))),
             special_points = _mgh26_special),
         ProblemSpec(name = "MGH33", special_points = _mgh33_special),
     ],
-    notes = "Smooth (exp, sin, cos, polynomials): no singular set. MGH26 also at nvar = 1.",
+    notes = "Smooth (exp, sin, cos, polynomials): no singular set. MGH26 at nvar = 1, without nvar = 100 (cost).",
 )

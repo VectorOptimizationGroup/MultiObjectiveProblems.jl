@@ -30,9 +30,9 @@ using MultiObjectiveProblems
                                      all_strictly_convex=true))
     end
 
-    meta = MultiObjectiveProblems.META["ZDT1"]
+    meta = MultiObjectiveProblems.META["AAS1"]
     @test meta isa MultiObjectiveProblems.ProblemMeta
-    @test meta.name == "ZDT1"
+    @test meta.name == "AAS1"
     @test meta.has_hessian == false
     @test meta.ncon_eq == 0
     @test meta.ncon_ineq == 0

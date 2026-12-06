@@ -3,10 +3,12 @@
 
 Construct the fixed two-variable, two-objective `AAS1` problem.
 
-The variables are bounded in `[-2, 2]^2`. An analytical Jacobian is registered;
-objective Hessians are not registered. Since `p > 1`, the gradient of `f₂` is
-defined where a component of `Dx` vanishes, and that component contributes
-zero there.
+The variables are bounded in `[-2, 2]^2`. An analytical Jacobian is registered.
+Objective Hessians are not registered, by design: each term `|yᵢ|^p` of `f₂`
+has second derivative `p(p - 1)|yᵢ|^(p - 2)`, unbounded as `yᵢ → 0` because
+`1 < p < 2`, so `f₂` has no Hessian on lines that cross the box. Since `p > 1`,
+the gradient of `f₂` is defined where a component of `Dx` vanishes, and that
+component contributes zero there.
 """
 function AAS1()
     meta = META["AAS1"]
@@ -62,10 +64,12 @@ end
 
 Construct the fixed two-variable, two-objective `AAS2` problem.
 
-The variables are bounded in `[-5, 5]^2`. An analytical Jacobian is registered;
-objective Hessians are not registered. Since `p₁, p₂ > 1`, the gradient of each
-objective is defined where a component of `Dᵢ(x - cᵢ)` vanishes, and that
-component contributes zero there.
+The variables are bounded in `[-5, 5]^2`. An analytical Jacobian is registered.
+Objective Hessians are not registered, by design: each term `|yᵢ|^p` has second
+derivative `p(p - 1)|yᵢ|^(p - 2)`, unbounded as `yᵢ → 0` because `1 < p < 2`,
+so neither objective has a Hessian on lines that cross the box. Since
+`p₁, p₂ > 1`, the gradient of each objective is defined where a component of
+`Dᵢ(x - cᵢ)` vanishes, and that component contributes zero there.
 """
 function AAS2()
     meta = META["AAS2"]

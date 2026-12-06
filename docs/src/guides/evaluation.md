@@ -55,14 +55,14 @@ Constrained benchmarks expose the same pattern through `eval_c`,
 Analytical Jacobians and Hessians are available only when a benchmark
 registers them. [`ProblemMeta`](@ref MultiObjectiveProblems.ProblemMeta) records the
 registration and [`filter_problems`](@ref) queries it, so derivative support
-can be checked before any instance is constructed. No ZDT problem registers a
-Hessian:
+can be checked before any instance is constructed. The AAS problems register
+Jacobians but no Hessians:
 
 ```jldoctest evaluation_workflow
-julia> filter_problems(name_pattern = r"^ZDT", has_hessian = true)
+julia> filter_problems(name_pattern = r"^AAS", has_hessian = true)
 String[]
 
-julia> META["ZDT1"].has_hessian
+julia> META["AAS1"].has_hessian
 false
 ```
 
@@ -70,8 +70,8 @@ Calling a derivative evaluator that the benchmark does not register raises an
 explicit error, and it does so before `x` or the output buffers are validated:
 
 ```jldoctest evaluation_workflow
-julia> eval_hessian(prob, x)
-ERROR: Analytical Hessian is not registered for problem 'ZDT1'.
+julia> eval_hessian(AAS1(), x)
+ERROR: Analytical Hessian is not registered for problem 'AAS1'.
 ```
 
 `AP1` does register Hessians. `eval_hessian` returns one matrix per objective,

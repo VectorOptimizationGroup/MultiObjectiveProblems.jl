@@ -14,7 +14,7 @@ below.
 | `AAS1` | 2 | 2 | -2.0 | 2.0 |
 | `AAS2` | 2 | 2 | -5.0 | 5.0 |
 
-The bounds in each row apply componentwise to both variables. Analytical Jacobians are registered for both constructors. **Hessians are not registered**. Strict-convexity information is not available (`nothing`) for either problem.
+The bounds in each row apply componentwise to both variables. Analytical Jacobians are registered for both constructors. **Hessians are not registered, by design**: the second derivative of each power term ``\lvert y_i\rvert^p``, ``p(p-1)\lvert y_i\rvert^{p-2}``, is unbounded as ``y_i \to 0`` because ``1 < p < 2``, so the objectives built from these terms have no Hessian on lines that cross the box. Strict-convexity information is not available (`nothing`) for either problem.
 
 !!! note "Gradients where a power term vanishes"
     Each ``\frac{\mu}{p}\lVert y\rVert_p^p`` objective, with ``y`` affine in

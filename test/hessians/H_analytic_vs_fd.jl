@@ -14,6 +14,20 @@ function grid_points(prob::MultiObjectiveProblem)
     return [collect(p) for p in Iterators.product(levels...)]
 end
 
+# Checks one objective Hessian at `x`: the buffer is pre-filled with `NaN`, so an
+# entry the closure never writes is caught; the result must be exactly symmetric
+# and agree with the extended-precision central difference.
+function check_hessian_row(prob, name, x, k, i)
+    fi = y -> MultiObjectiveProblems.eval_f(prob, y, i)
+    Hx = fill(NaN, prob.nvar, prob.nvar)
+    MultiObjectiveProblems.eval_hessian_row!(Hx, prob, x, i)
+    @test !any(isnan, Hx)
+    @test issymmetric(Hx)
+    ok, relerr = TestUtils.check_hessian(fi, Hx, x)
+    @info "Hessian check" name=name n=prob.nvar obj=i point=k relerr=relerr
+    @test ok
+end
+
 @testset "Hessian: analytic vs FD" begin
     names = MultiObjectiveProblems.filter_problems(has_hessian=true)
     for name in names
@@ -35,14 +49,8 @@ end
                     if isnothing(prob.hessian)
                         continue
                     end
-                    for (k, x) in enumerate(grid_points(prob))
-                        for i in 1:prob.nobj
-                            fi = y -> MultiObjectiveProblems.eval_f(prob, y, i)
-                            Hx = MultiObjectiveProblems.eval_hessian_row(prob, x, i)
-                            ok, relerr = TestUtils.check_hessian(fi, Hx, x)
-                            @info "Hessian check" name=name n=prob.nvar obj=i point=k relerr=relerr
-                            @test ok
-                        end
+                    for (k, x) in enumerate(grid_points(prob)), i in 1:prob.nobj
+                        check_hessian_row(prob, name, x, k, i)
                     end
                 end
             end
@@ -59,14 +67,8 @@ end
                 if isnothing(prob.hessian)
                     continue
                 end
-                for (k, x) in enumerate(grid_points(prob))
-                    for i in 1:prob.nobj
-                        fi = y -> MultiObjectiveProblems.eval_f(prob, y, i)
-                        Hx = MultiObjectiveProblems.eval_hessian_row(prob, x, i)
-                        ok, relerr = TestUtils.check_hessian(fi, Hx, x)
-                        @info "Hessian check" name=name n=prob.nvar obj=i point=k relerr=relerr
-                        @test ok
-                    end
+                for (k, x) in enumerate(grid_points(prob)), i in 1:prob.nobj
+                    check_hessian_row(prob, name, x, k, i)
                 end
             end
         end

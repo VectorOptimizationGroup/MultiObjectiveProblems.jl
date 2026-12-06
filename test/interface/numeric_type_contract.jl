@@ -70,9 +70,15 @@ end
             _test_objective_and_jacobian_types(ZDT1(nvar = 5), T)
             _test_objective_and_jacobian_types(DTLZ2(k = 3, nobj = 4), T)
 
-            ap1 = AP1()
-            _test_objective_and_jacobian_types(ap1, T)
-            _test_hessian_types(ap1, T)
+            _test_objective_and_jacobian_types(AP1(), T)
+        end
+    end
+
+    # Every problem that registers Hessians, at its default dimensions.
+    @testset "Hessian types: $(name)" for name in filter_problems(has_hessian = true)
+        prob = getfield(MultiObjectiveProblems, Symbol(name))()
+        for T in (Float32, Float64, BigFloat)
+            _test_hessian_types(prob, T)
         end
     end
 end

@@ -45,3 +45,11 @@ Derivatives are compared at a reproducible pseudo-random point in the box
 given by `recommended_bounds` (`TestUtils.sample_x`). For Hessians with
 `n ≤ 2`, a grid of three points per coordinate in that box is used instead.
 
+
+## Bateria local
+
+The CI checks above are deliberately light. The heavy verification of the
+registered Hessians — `BigFloat` finite differences, automatic differentiation
+on a generated copy of `src/`, faces, vertices and singular sets, every allowed
+dimension — lives in [`dev/hessian-battery/`](../dev/hessian-battery/README.md),
+outside `Pkg.test()` and CI, and normally runs on a remote machine.

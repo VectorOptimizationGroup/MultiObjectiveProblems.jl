@@ -57,6 +57,7 @@ report records the number of substitutions and the sha256 of the copy.
 | `families/<FAM>.jl` | family configuration, written by the family agent |
 | `families/SELFTEST.jl` | synthetic problem with a singular set (self-test) |
 | `mutants.jl`, `validate.jl` | validation of the battery against mutants |
+| `timing.jl` | oracle cost per point as a function of `n` (budget extrapolation) |
 | `remote/run_remote.sh` | remote recipe (clone, depot in the tree, one worker per core) |
 | `results/` | reports (git-ignored) |
 

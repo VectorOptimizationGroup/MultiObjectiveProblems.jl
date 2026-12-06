@@ -141,8 +141,9 @@ const FAMILY = Ref{Any}(nothing)
 const INSTANCES = Dict{Tuple{Int, Int, Int}, Any}()
 
 function _include_module(file::AbstractString, modname::Symbol)
-    isdefined(Main, modname) || Base.include(Main, file)
-    return getfield(Main, modname)
+    # the binding is created by `include`, in a newer world (Julia 1.12 semantics)
+    Base.invokelatest(isdefined, Main, modname) || Base.include(Main, file)
+    return Base.invokelatest(getfield, Main, modname)
 end
 
 """

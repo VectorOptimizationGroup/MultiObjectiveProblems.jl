@@ -50,8 +50,8 @@ constructors.
 | `MGH26` | Coupled | `nvar >= 1`, with `nobj = nvar` | 4 | 4 |
 | `MGH33` | Independent | `nvar >= 2`, `nobj >= 2` | 10 | 10 |
 
-Analytical Jacobians are registered for all four constructors. Hessians are
-not registered. The catalog metadata classifies every objective in each
+Analytical Jacobians and objective Hessians are registered for all four
+constructors. The catalog metadata classifies every objective in each
 default instance as not strictly convex (`:not_strictly_convex`).
 
 
@@ -142,8 +142,10 @@ julia> values = eval_f(prob, x);
 
 julia> J = eval_jacobian(prob, x);
 
-julia> (length(values), size(J))
-(4, (4, 10))
+julia> H = eval_hessian(prob, x);
+
+julia> (length(values), size(J), length(H), size(H[1]))
+(4, (4, 10), 4, (10, 10))
 ```
 
 ## Constructor reference

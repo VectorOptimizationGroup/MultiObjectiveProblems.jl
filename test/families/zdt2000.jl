@@ -64,3 +64,51 @@ end
     interior[2] = eps(Float64)
     @test all(isfinite, eval_jacobian(prob, interior))
 end
+
+@testset "ZDT Hessian domain" begin
+    for (constructor, n) in ((ZDT1, 4), (ZDT3, 4), (ZDT4, 4))
+        prob = constructor(nvar=n)
+        boundary = fill(0.5, n)
+        boundary[1] = 0.0
+
+        @test all(isfinite, eval_f(prob, boundary))
+        @test eval_hessian_row(prob, boundary, 1) == zeros(n, n)
+
+        error = try
+            eval_hessian_row(prob, boundary, 2)
+            nothing
+        catch exception
+            exception
+        end
+        @test error isa DomainError
+        @test occursin("x₁ > 0", sprint(showerror, error))
+
+        @test_throws DomainError eval_hessian(prob, boundary)
+
+        interior = copy(boundary)
+        interior[1] = eps(Float64)
+        @test all(all(isfinite, H) for H in eval_hessian(prob, interior))
+    end
+
+    prob = ZDT6(nvar = 4)
+    boundary = zeros(4)
+    boundary[1] = 0.5
+
+    @test all(isfinite, eval_f(prob, boundary))
+    @test all(isfinite, eval_hessian_row(prob, boundary, 1))
+
+    error = try
+        eval_hessian_row(prob, boundary, 2)
+        nothing
+    catch exception
+        exception
+    end
+    @test error isa DomainError
+    @test occursin("x₂ + ⋯ + xₙ > 0", sprint(showerror, error))
+
+    @test_throws DomainError eval_hessian(prob, boundary)
+
+    interior = copy(boundary)
+    interior[2] = eps(Float64)
+    @test all(all(isfinite, H) for H in eval_hessian(prob, interior))
+end

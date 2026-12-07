@@ -69,8 +69,8 @@ function ZDT1(; nvar::Int = 30)
         ))
 
         gx = g(x)
-        # √(x₁/g) as √(x₁g)/g: x₁/g underflows to zero for subnormal x₁.
-        sqrt_ratio = sqrt(x[1] * gx) / gx
+        # √(x₁/g) as √x₁/√g: x₁/g underflows to zero for subnormal x₁.
+        sqrt_ratio = sqrt(x[1]) / sqrt(gx)
         dg_dxi = T(9) / T(n - 1)
         H[1, 1] = one(T) / (T(4) * x[1] * sqrt_ratio)
         h1i = -dg_dxi / (T(4) * gx * sqrt_ratio)
@@ -251,8 +251,8 @@ function ZDT3(; nvar::Int = 30)
         ))
 
         gx = g(x)
-        # √(x₁/g) as √(x₁g)/g: x₁/g underflows to zero for subnormal x₁.
-        sqrt_ratio = sqrt(x[1] * gx) / gx
+        # √(x₁/g) as √x₁/√g: x₁/g underflows to zero for subnormal x₁.
+        sqrt_ratio = sqrt(x[1]) / sqrt(gx)
         freq = T(10) * T(π)
         angle = freq * x[1]
         dg_dxi = T(9) / T(n - 1)
@@ -353,8 +353,8 @@ function ZDT4(; nvar::Int = 10)
         ))
 
         gx = g(x)
-        # √(x₁/g) as √(x₁g)/g: x₁/g underflows to zero for subnormal x₁.
-        sqrt_ratio = sqrt(x[1] * gx) / gx
+        # √(x₁/g) as √x₁/√g: x₁/g underflows to zero for subnormal x₁.
+        sqrt_ratio = sqrt(x[1]) / sqrt(gx)
         H[1, 1] = one(T) / (T(4) * x[1] * sqrt_ratio)
         c1i = -one(T) / (T(4) * gx * sqrt_ratio)
         cij = sqrt_ratio / (T(4) * gx)

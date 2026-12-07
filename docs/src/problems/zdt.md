@@ -82,8 +82,8 @@ through `ZDT6` as not strictly convex (`:not_strictly_convex`).
     No positive tolerance is imposed: at all other points within the boxes,
     the Jacobians and Hessians are evaluated by the analytical formulas,
     subject to the range and precision of the input floating-point type.
-    Close to these sets, the entries that diverge can exceed the largest
-    finite value of that type and are then returned as ``\pm\infty``.
+    Close to these sets, the Hessian entries that diverge can exceed the
+    largest finite value of that type and are then returned as ``\pm\infty``.
 
 ## Mathematical formulations
 

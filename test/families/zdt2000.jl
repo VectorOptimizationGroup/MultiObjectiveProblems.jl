@@ -63,6 +63,12 @@ end
     interior = copy(boundary)
     interior[2] = eps(Float64)
     @test all(isfinite, eval_jacobian(prob, interior))
+
+    # Subnormal distances to the singular sets: the true derivatives are finite.
+    for constructor in (ZDT1, ZDT3, ZDT4)
+        @test all(isfinite, eval_jacobian_row(constructor(nvar = 4), [nextfloat(0.0), 0.5, 0.5, 0.5], 2))
+    end
+    @test all(isfinite, eval_jacobian_row(ZDT6(nvar = 4), [0.3, nextfloat(0.0), 0.0, 0.0], 2))
 end
 
 @testset "ZDT Hessian domain" begin

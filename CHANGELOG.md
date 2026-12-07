@@ -18,6 +18,9 @@ and releases follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Fixed
 
+- `ZDT1`, `ZDT3`, `ZDT4`: the second Jacobian row returned `-Inf` for subnormal
+  `x[1] > 0`, and `ZDT6` returned `Inf` when `x[2:end]` had a subnormal sum,
+  where the true derivatives are finite; other results change only by rounding.
 - `DD1`: in `BigFloat`, the gradient and Hessian of the second objective
   differed from the implemented objective by about 6e-17 (relative), because
   their constants were rounded separately; they are now exact. `Float32` and

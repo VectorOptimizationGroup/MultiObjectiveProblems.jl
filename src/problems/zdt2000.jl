@@ -47,7 +47,8 @@ function ZDT1(; nvar::Int = 30)
         ))
 
         gx = g(x)
-        sqrt_ratio = sqrt(x[1] / gx)
+        # √(x₁/g) as √x₁/√g: x₁/g underflows to zero for subnormal x₁.
+        sqrt_ratio = sqrt(x[1]) / sqrt(gx)
         grad[1] = -T(0.5) / sqrt_ratio
         dg_dxi = T(9) / T(n - 1)
         @inbounds for i in 2:n
@@ -227,8 +228,8 @@ function ZDT3(; nvar::Int = 30)
         ))
 
         gx = g(x)
-        ratio = x[1] / gx
-        sqrt_ratio = sqrt(ratio)
+        # √(x₁/g) as √x₁/√g: x₁/g underflows to zero for subnormal x₁.
+        sqrt_ratio = sqrt(x[1]) / sqrt(gx)
         angle = T(10) * T(π) * x[1]
         grad[1] = -T(0.5) / sqrt_ratio - sin(angle) - T(10) * T(π) * x[1] * cos(angle)
         dg_dxi = T(9) / T(n - 1)
@@ -331,7 +332,8 @@ function ZDT4(; nvar::Int = 10)
         ))
 
         gx = g(x)
-        sqrt_ratio = sqrt(x[1] / gx)
+        # √(x₁/g) as √x₁/√g: x₁/g underflows to zero for subnormal x₁.
+        sqrt_ratio = sqrt(x[1]) / sqrt(gx)
         grad[1] = -T(0.5) / sqrt_ratio
         @inbounds for i in 2:n
             dg_dxi = T(2) * x[i] + T(40) * T(π) * sin(T(4) * T(π) * x[i])
@@ -456,8 +458,9 @@ function ZDT6(; nvar::Int = 10)
         ratio = f1x / gx
         grad[1] = -T(2) * ratio * df1_dx1(x)
 
-        mean_x = sum_x / T(n - 1)
-        dg_dxi = T(9) * T(0.25) * mean_x^(-T(0.75)) / T(n - 1)
+        # (9/4) μ^(-3/4) / (n - 1) with μ = sum_x / (n - 1), written from
+        # sum_x: a subnormal sum would round μ to zero and give Inf.
+        dg_dxi = T(9) * T(0.25) * sum_x^(-T(0.75)) * T(n - 1)^(-T(0.25))
 
         term = one(T) + ratio^2
         @inbounds for i in 2:n

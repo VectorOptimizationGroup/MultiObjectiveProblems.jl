@@ -30,15 +30,16 @@ componentwise bounds are shown below.
 
 The default dimensions are the ones used by the source for each function.
 
-Analytical Jacobians are registered for all five constructors. Hessians are
-not registered. The catalog metadata classifies every objective in `ZDT1`
+Analytical Jacobians and objective Hessians are registered for all five
+constructors. The catalog metadata classifies every objective in `ZDT1`
 through `ZDT6` as not strictly convex (`:not_strictly_convex`).
 
-!!! warning "Jacobian domain"
-    Within the registered boxes, the full Jacobian is undefined on the
-    following boundary sets, although both objective values remain defined:
+!!! warning "Jacobian and Hessian domain"
+    Within the registered boxes, the full Jacobian and the Hessian of ``f_2``
+    are undefined on the following boundary sets, although both objective
+    values remain defined:
 
-    | Problems | Boundary set where the full Jacobian is undefined |
+    | Problems | Boundary set where the full Jacobian and the Hessian of ``f_2`` are undefined |
     |:---|:---|
     | `ZDT1`, `ZDT3`, `ZDT4` | The entire face ``x_1=0`` |
     | `ZDT6` | The segment ``x_2=\cdots=x_n=0``, with ``x_1\in[0,1]`` |
@@ -64,9 +65,25 @@ through `ZDT6` as not strictly convex (`:not_strictly_convex`).
     `eval_jacobian_row(prob, x, 1)`. A full `eval_jacobian(prob, x)` call
     also throws. `ZDT2` has a finite Jacobian throughout its registered box.
 
+    The Hessian of ``f_2`` is undefined on the same sets. For `ZDT1` and
+    `ZDT4`, ``\partial^2 f_2/\partial x_1^2`` equals
+    ``\tfrac{1}{4}\sqrt{g(x)}\,x_1^{-3/2}`` for ``x_1>0`` and tends to
+    ``+\infty`` as ``x_1\downarrow0``; the additional term of `ZDT3`,
+    ``-20\pi\cos(10\pi x_1)+100\pi^2x_1\sin(10\pi x_1)``, is bounded. For
+    `ZDT6`, the second partial derivatives of ``f_2`` with respect to
+    ``x_i`` and ``x_j``, ``i,j\geq2``, are sums of two negative terms, one of
+    them ``-\left(1+(f_1/g)^2\right)\frac{27}{16(n-1)^2}\mu^{-7/4}``, and
+    tend to ``-\infty`` as ``\mu\downarrow0``. Evaluating Hessian row 2
+    on these sets throws a `DomainError`, whereas row 1 remains available
+    through `eval_hessian_row(prob, x, 1)`; a full `eval_hessian(prob, x)`
+    call also throws. `ZDT2` has a finite Hessian throughout its registered
+    box.
+
     No positive tolerance is imposed: at all other points within the boxes,
-    the Jacobians are evaluated by the analytical formulas, subject to the
-    range and precision of the input floating-point type.
+    the Jacobians and Hessians are evaluated by the analytical formulas,
+    subject to the range and precision of the input floating-point type.
+    Close to these sets, the entries that diverge can exceed the largest
+    finite value of that type and are then returned as ``\pm\infty``.
 
 ## Mathematical formulations
 
@@ -191,8 +208,10 @@ julia> values = eval_f(prob, x);
 
 julia> J = eval_jacobian(prob, x);
 
-julia> (length(values), size(J))
-(2, (2, 30))
+julia> H = eval_hessian(prob, x);
+
+julia> (length(values), size(J), length(H), size(H[2]))
+(2, (2, 30), 2, (30, 30))
 ```
 
 ## Constructor reference

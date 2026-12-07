@@ -11,6 +11,10 @@ and releases follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 - Analytical objective Hessians for `MGH9`, `MGH16`, `MGH26` and `MGH33`;
   `filter_problems(has_hessian = true)` includes them.
+- Analytical objective Hessians for `ZDT1`, `ZDT2`, `ZDT3`, `ZDT4` and `ZDT6`;
+  `filter_problems(has_hessian = true)` includes them. As with the Jacobian,
+  the second Hessian row throws a `DomainError` at `x[1] == 0` (`ZDT1`,
+  `ZDT3`, `ZDT4`) and where `x[2:end]` sums to zero (`ZDT6`).
 
 ### Fixed
 

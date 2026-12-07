@@ -56,7 +56,8 @@ _zdt6_special(inst) = begin
     pts
 end
 
-# S = {x1 = 0}: boundary face, one-sided paths into the box.
+# S = {x1 = 0}: boundary face; paths with x1 increasing (x2..xn may leave the
+# box for t <= 0.1, where f2 stays defined: g > 0).
 _x1zero_set(tailvals) = SingularSet(
     name = "x1=0",
     rows = [2],
@@ -70,7 +71,8 @@ _x1zero_set(tailvals) = SingularSet(
     end,
 )
 
-# S = {x2 = ... = xn = 0} of ZDT6 (in the box, sum = 0): one-sided paths.
+# S = {x2 = ... = xn = 0} of ZDT6 (in the box, sum = 0): one-sided paths
+# (x2..xn >= 0).
 _zdt6_set = SingularSet(
     name = "x2..xn=0",
     rows = [2],

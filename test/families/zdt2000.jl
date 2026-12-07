@@ -111,4 +111,18 @@ end
     interior = copy(boundary)
     interior[2] = eps(Float64)
     @test all(all(isfinite, H) for H in eval_hessian(prob, interior))
+
+    # Subnormal distances to the singular sets: the entries whose true value
+    # is finite stay finite, and none is NaN.
+    for constructor in (ZDT1, ZDT3, ZDT4)
+        H = eval_hessian_row(constructor(nvar = 4), [nextfloat(0.0), 0.5, 0.5, 0.5], 2)
+        @test !any(isnan, H)
+        @test all(isfinite, H[2:end, :])
+    end
+    H = eval_hessian_row(ZDT6(nvar = 4), [0.0, nextfloat(0.0), 0.0, 0.0], 2)
+    @test !any(isnan, H)
+    @test H[1, :] == zeros(4)
+
+    # ZDT2 has no singular set: finite Hessian on the face x₁ = 0.
+    @test all(all(isfinite, H) for H in eval_hessian(ZDT2(nvar = 4), [0.0, 0.0, 0.5, 1.0]))
 end

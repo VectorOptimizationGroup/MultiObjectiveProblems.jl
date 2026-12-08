@@ -11,7 +11,7 @@ The constructor has `nvar = 2` and `nobj = 2`. The componentwise bounds are show
 |:---|---:|---:|---:|---:|
 | `BK1` | 2 | 2 | -5.0 | 10.0 |
 
-Analytical Jacobians are registered for the constructor. Hessians are not registered. The catalog metadata classifies both objectives in `BK1` as strictly convex (`:strictly_convex`).
+Analytical Jacobians and objective Hessians are registered for the constructor. Both objective Hessians are the constant matrix ``2I``. The catalog metadata classifies both objectives in `BK1` as strictly convex (`:strictly_convex`).
 
 ## Mathematical formulations
 
@@ -49,8 +49,10 @@ julia> values = eval_f(prob, x);
 
 julia> J = eval_jacobian(prob, x);
 
-julia> (length(values), size(J))
-(2, (2, 2))
+julia> H = eval_hessian(prob, x);
+
+julia> (length(values), size(J), length(H), size(H[1]))
+(2, (2, 2), 2, (2, 2))
 ```
 
 ## Constructor reference

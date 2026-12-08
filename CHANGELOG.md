@@ -15,6 +15,8 @@ and releases follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   `filter_problems(has_hessian = true)` includes them. As with the Jacobian,
   the second Hessian row throws a `DomainError` at `x[1] == 0` (`ZDT1`,
   `ZDT3`, `ZDT4`) and where `x[2:end]` sums to zero (`ZDT6`).
+- Analytical objective Hessians for `BK1`; `filter_problems(has_hessian = true)`
+  includes it.
 
 ### Fixed
 

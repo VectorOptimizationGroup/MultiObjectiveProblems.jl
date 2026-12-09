@@ -20,8 +20,8 @@ Simple Multimodal Multiobjective Functions” [PNR2006](@cite).
 | `PNR` | 1 | 2 | 2 | None | ``[-2,2]^2`` |
 
 The recommended box provides a practical finite search region when an
-algorithm requires one. An analytical Jacobian is registered. Hessians are
-not registered. The catalog metadata classifies the first objective as not
+algorithm requires one. An analytical Jacobian and objective Hessians are
+registered. The catalog metadata classifies the first objective as not
 strictly convex (`:not_strictly_convex`) and the second as strictly convex
 (`:strictly_convex`).
 
@@ -46,6 +46,14 @@ f_2(x) &= x_1^2+x_2^2.
 \end{aligned}
 ```
 
+The registered objective Hessians are
+
+```math
+\nabla^2 f_1(x)=\begin{pmatrix}12x_1^2-2 & -10\\ -10 & 12x_2^2+2\end{pmatrix},
+\qquad
+\nabla^2 f_2(x)=2I.
+```
+
 ## Usage
 
 ```jldoctest pnr_usage
@@ -67,8 +75,10 @@ julia> values = eval_f(prob, x);
 
 julia> J = eval_jacobian(prob, x);
 
-julia> (length(values), size(J))
-(2, (2, 2))
+julia> H = eval_hessian(prob, x);
+
+julia> (length(values), size(J), length(H), size(H[1]))
+(2, (2, 2), 2, (2, 2))
 ```
 
 ## Constructor reference

@@ -35,6 +35,8 @@ and releases follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   includes it.
 - Analytical objective Hessians for `KW2`; `filter_problems(has_hessian = true)`
   includes it.
+- Analytical objective Hessians for `PNR`; `filter_problems(has_hessian = true)`
+  includes it.
 
 ### Fixed
 

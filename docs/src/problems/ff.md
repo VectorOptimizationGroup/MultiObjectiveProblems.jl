@@ -17,8 +17,8 @@ bounds, and the `FF1` constructor follows that formulation. For experiments
 that need a bounded region, [`recommended_bounds`](@ref) returns ``[-1,1]^2``,
 a box recommended by the package developers; `prob.bounds` remains `nothing`.
 
-An analytical Jacobian is registered. Hessians are not registered. The
-catalog metadata classifies both objectives as not strictly convex
+An analytical Jacobian and objective Hessians are registered. The catalog
+metadata classifies both objectives as not strictly convex
 (`:not_strictly_convex`).
 
 ## Mathematical formulation
@@ -56,8 +56,10 @@ julia> values = eval_f(prob, x);
 
 julia> J = eval_jacobian(prob, x);
 
-julia> (length(values), size(J))
-(2, (2, 2))
+julia> H = eval_hessian(prob, x);
+
+julia> (length(values), size(J), length(H), size(H[1]))
+(2, (2, 2), 2, (2, 2))
 ```
 
 ## Constructor reference

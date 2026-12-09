@@ -17,6 +17,8 @@ and releases follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   `ZDT3`, `ZDT4`) and where `x[2:end]` sums to zero (`ZDT6`).
 - Analytical objective Hessians for `BK1`; `filter_problems(has_hessian = true)`
   includes it.
+- Analytical objective Hessians for `FF1`; `filter_problems(has_hessian = true)`
+  includes it.
 
 ### Fixed
 

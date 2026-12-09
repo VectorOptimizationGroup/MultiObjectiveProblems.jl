@@ -21,8 +21,8 @@ shown below.
 |:---|---:|---:|---:|---:|
 | `KW2` | 2 | 2 | -3.0 | 3.0 |
 
-An analytical Jacobian is registered. Hessians are not registered. The
-catalog metadata classifies both objectives as not strictly convex
+An analytical Jacobian and objective Hessians are registered. The catalog
+metadata classifies both objectives as not strictly convex
 (`:not_strictly_convex`).
 
 ## Mathematical formulation
@@ -70,8 +70,10 @@ julia> article_values = -values;
 
 julia> jac = eval_jacobian(prob, x);
 
-julia> (length(values), size(jac), length(article_values))
-(2, (2, 2), 2)
+julia> hess = eval_hessian(prob, x);
+
+julia> (length(values), size(jac), length(article_values), length(hess), size(hess[1]))
+(2, (2, 2), 2, 2, (2, 2))
 ```
 
 ## Constructor reference

@@ -22,6 +22,15 @@
 set -euo pipefail
 REV="$1"; WHAT="$2"; ROOT="$3"; shift 3
 mkdir -p "$ROOT"
+# one run per ROOT: refuse to start while the run recorded in ROOT/pid is alive
+# (a relaunched ssh command would otherwise start a second run on the same files)
+if [ -f "$ROOT/pid" ]; then
+    old=$(cat "$ROOT/pid")
+    if kill -0 "$old" 2>/dev/null && tr '\0' ' ' < "/proc/$old/cmdline" 2>/dev/null | grep -qF "run_remote.sh"; then
+        echo "run_remote.sh: a run is active in $ROOT (pid $old); stop it with kill $old or wait for $ROOT/done" >&2
+        exit 1
+    fi
+fi
 rm -f "$ROOT/done"
 echo $$ > "$ROOT/pid"
 

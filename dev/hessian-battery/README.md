@@ -122,7 +122,9 @@ keeps the depot in `ROOT/depot`, pins one worker per physical core (`CPUS`
 overrides, e.g. `CPUS=0,1,2` for 3 workers) and writes:
 
 - `ROOT/pid`: its own pid; `kill $(cat ROOT/pid)` stops the run (the script
-  sends TERM to the Julia master and to all its descendants, KILL after 30 s);
+  sends TERM to the Julia master and to all its descendants, KILL after 30 s).
+  While that pid is alive, a second `run_remote.sh` on the same ROOT refuses
+  to start;
 - `ROOT/done`: the exit code, written at the end, also on failure or stop
   (0: the run finished; the verdict is in the report; 143: stopped);
 - `ROOT/provenance.txt` (commit, host, Julia, CPUs, start and end) and the
@@ -131,7 +133,10 @@ overrides, e.g. `CPUS=0,1,2` for 3 workers) and writes:
 Recipe (`J`: the jump host; `H`: the machine; `R`: the absolute ROOT, e.g.
 `/dev/shm/hess-<FAM>-<commit7>`). Clone in one `ssh` call and launch in
 another, with `ssh -n` (no stdin) and `setsid nohup` (without `setsid` the
-command does not start once the `ssh` session closes):
+command does not start once the `ssh` session closes). Launch with nothing
+chained before the `&` (`cd R && setsid … &` backgrounds a subshell that keeps
+the `ssh` channel open, so `ssh` hangs), and never repeat a launch whose `ssh`
+failed or hung: read `R/pid` and `R/run.log` first.
 
 ```bash
 ssh -n -J J H "git clone -q https://github.com/VectorOptimizationGroup/MultiObjectiveProblems.jl.git R/pkg && git -C R/pkg checkout -q --detach <commit>"

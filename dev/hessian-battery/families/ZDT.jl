@@ -7,8 +7,9 @@
 #   ZDT2: none (g >= 1 in the box).
 # Near S the true Hessian exceeds floatmax(Float64) (H11 for x1 < ~1e-206 in
 # ZDT1/3/4; the x2..xn block for mu < ~1e-176 in ZDT6), so the closures return
-# +-Inf there; the "S + 1 ulp finite" check of the probe (nextfloat(0.0)) cannot
-# pass for these sets, which is expected (family note).
+# +-Inf there. Since step 1.6 the probe accepts +-Inf at S + 1 ulp
+# (nextfloat(0.0)) in exactly those entries (BigFloat value beyond floatmax,
+# same sign); before, its "every entry finite" check failed here (family note).
 #
 # Special points (not singular): zeros of factors and points near S at a
 # distance where the 512-bit finite difference stays accurate (its step,
@@ -101,5 +102,5 @@ Family(
             singular = [_zdt6_set]),
     ],
     notes = "R2 sets: x1 = 0 (ZDT1/3/4, row 2), x2..xn = 0 (ZDT6, row 2); ZDT2 smooth. " *
-            "The probe's S + 1 ulp point lies where the true Hessian overflows Float64.",
+            "At the probe's S + 1 ulp point the true Hessian overflows Float64 (+-Inf accepted there).",
 )

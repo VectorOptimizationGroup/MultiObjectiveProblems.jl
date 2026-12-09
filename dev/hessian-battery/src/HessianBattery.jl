@@ -10,8 +10,11 @@ Oracles at each point `x` (sampled in `Float64`, so `BigFloat.(x)` is exact):
 - `Hbig`: analytical Hessian in `BigFloat` (256 bits), from the package;
 - `ADf`:  `ForwardDiff.hessian` of `fᵢ` on the generated AD copy of `src/`;
 - `ADg`:  `ForwardDiff.jacobian` of the analytical gradient on the AD copy;
-- `DFf`:  central-difference Hessian of `fᵢ` in `BigFloat` (512 bits);
+- `DFf`:  central-difference Hessian of `fᵢ` in `BigFloat` (512 bits); with
+  `nobj > 10`, only on objectives 1, ⌈m/2⌉, m and 2 more drawn by the seed;
 - `H64`, `H32`: analytical Hessian in `Float64` and `Float32`.
+
+While it runs, `progress.txt` in the output directory is rewritten periodically.
 """
 module HessianBattery
 
@@ -43,6 +46,11 @@ const TH_64 = 1e-10            # e_64 (the CI RTOL)
 const DIM_SET = (2, 3, 4, 5, 10, 20, 30, 50, 100)
 const BIG_PREC = 256
 const DF_PREC = 512
+# nobj above this: DFf only on objectives 1, ⌈m/2⌉, m and DF_SAMPLE_EXTRA more
+# drawn by the seed; Hbig, ADf, ADg and the structural checks on every objective
+# (retrospective of the phase-1 pilots, decision 5)
+const DF_SAMPLE_ABOVE = 10
+const DF_SAMPLE_EXTRA = 2
 
 # ---------------------------------------------------------------------------
 # Family configuration
@@ -233,6 +241,7 @@ struct Instance
     lo::Vector{Float64}
     hi::Vector{Float64}
     is_default::Bool
+    df_objs::Vector{Int}      # objectives checked against DFf (all when nobj ≤ DF_SAMPLE_ABOVE)
 end
 
 _kwstr(nt::NamedTuple) = isempty(nt) ? "" : join(["$(k)=$(v)" for (k, v) in pairs(nt)], ",")
@@ -250,8 +259,30 @@ function build_instance(fam::Family, ip::Int, id::Int, ipar::Int)
     probA = spec.build(AMOD[], kw)
     lo, hi = PMOD[].recommended_bounds(prob)
     is_default = ipar == 1 && _is_default_dim(spec, prob)
-    return Instance(spec, dim, param, instance_label(spec, dim, param), prob, probA,
-                    prob.nvar, prob.nobj, Float64.(lo), Float64.(hi), is_default)
+    label = instance_label(spec, dim, param)
+    return Instance(spec, dim, param, label, prob, probA,
+                    prob.nvar, prob.nobj, Float64.(lo), Float64.(hi), is_default,
+                    df_objectives(prob.nobj, "$(fam.name)|$(label)"))
+end
+
+"""
+    df_objectives(m, seedstr) -> Vector{Int}
+
+Objectives whose Hessian is compared with the 512-bit finite difference `DFf`:
+all of them when `m ≤ 10`; otherwise 1, ⌈m/2⌉, m and `DF_SAMPLE_EXTRA` more,
+distinct, drawn from the others by an FNV hash of `seedstr` (deterministic and
+stable across Julia versions). `DFf` makes O(n²) evaluations of `fᵢ` in 512
+bits and dominates the cost when `nobj` grows with `n`.
+"""
+function df_objectives(m::Int, seedstr::AbstractString)
+    m <= DF_SAMPLE_ABOVE && return collect(1:m)
+    chosen = unique([1, cld(m, 2), m])
+    rest = setdiff(1:m, chosen)
+    for k in 1:DF_SAMPLE_EXTRA
+        h = stable_seed("$(seedstr)|dfobj|$(k)")
+        push!(chosen, popat!(rest, Int(h % UInt64(length(rest))) + 1))
+    end
+    return sort(chosen)
 end
 
 function _is_default_dim(spec, prob)
@@ -421,7 +452,7 @@ function check_point(inst::Instance, x::Vector{Float64}, origin::Symbol)
             out[i] = (singular = false, failed = true)
             continue
         end
-        local ADf, ADg, DFf
+        local ADf, ADg
         try
             ADf = ad_hessian(inst, xb, i)
             ADg = ad_gradjac(inst, xb, i)
@@ -430,14 +461,17 @@ function check_point(inst::Instance, x::Vector{Float64}, origin::Symbol)
             out[i] = (singular = false, failed = true)
             continue
         end
-        try
-            DFf = df_hessian(inst, x, i)
-        catch e
-            push!(fails, (:oracle_df, "obj $i: $(_errstr(e)) at $where_"))
-            out[i] = (singular = false, failed = true)
-            continue
+        DFf = nothing                     # objectives outside the DFf sample (nobj > 10)
+        if i in inst.df_objs
+            try
+                DFf = df_hessian(inst, x, i)
+            catch e
+                push!(fails, (:oracle_df, "obj $i: $(_errstr(e)) at $where_"))
+                out[i] = (singular = false, failed = true)
+                continue
+            end
         end
-        if !(allfinite(ADf) && allfinite(ADg) && allfinite(DFf))
+        if !(allfinite(ADf) && allfinite(ADg) && (isnothing(DFf) || allfinite(DFf)))
             push!(fails, (:oracle_nonfinite, "obj $i at $where_"))
             out[i] = (singular = false, failed = true)
             continue
@@ -455,7 +489,7 @@ function check_point(inst::Instance, x::Vector{Float64}, origin::Symbol)
         end
         out[i] = (singular = false, failed = false,
                   e_exata = relerr(Hb, ADf), e_grad = relerr(Hb, ADg),
-                  e_df = relerr(Hb, DFf), e_64 = relerr(BigFloat.(r64.H), ADf),
+                  e_df = isnothing(DFf) ? NaN : relerr(Hb, DFf), e_64 = relerr(BigFloat.(r64.H), ADf),
                   e_32 = e32, mineig = mineig, normH = Float64(norm(Hb)), x = x)
     end
     return out, fails
@@ -560,12 +594,54 @@ end
 
 _ulp_step(xi, di) = di > 0 ? nextfloat(xi) : di < 0 ? prevfloat(xi) : xi
 
+"""
+    ulp_check(prob, M, x, i) -> (status, n_overflow, msg)
+
+Check of objective `i`'s Hessian at `x` = S + 1 ulp (retrospective of the
+phase-1 pilots, decision 2(b); it replaces "every entry finite"): no exception,
+no `NaN`, and `±Inf` only in entries whose value in `BigFloat` (the analytical
+Hessian at the same, exactly representable point) exceeds `floatmax` of the
+type in magnitude, with the same sign. Close to `S` the true Hessian can exceed
+`floatmax(Float64)` (ZDT: `x₁^(-3/2)` at `x₁ = nextfloat(0.0)`), and `±Inf` is
+then the correctly rounded value. `status` is `:ok`, `:exception`, `:nan`,
+`:inf` (an `Inf` where the `BigFloat` value is representable, or of the wrong
+sign) or `:big` (the `BigFloat` reference itself failed); `n_overflow` counts
+the `Inf` entries justified by overflow.
+"""
+function ulp_check(prob, M, x::AbstractVector{T}, i) where {T <: AbstractFloat}
+    H = try
+        Base.invokelatest(M.eval_hessian_row, prob, x, i)
+    catch e
+        return (:exception, 0, _errstr(e))
+    end
+    nnan = count(isnan, H)
+    nnan > 0 && return (:nan, 0, "$(nnan) NaN entries, first at $(Tuple(findfirst(isnan, H)))")
+    infs = findall(isinf, H)
+    isempty(infs) && return (:ok, 0, "")
+    Hb = try
+        Base.invokelatest(M.eval_hessian_row, prob, BigFloat.(x), i)
+    catch e
+        return (:big, 0, "BigFloat reference: $(_errstr(e))")
+    end
+    fmax = BigFloat(floatmax(T))
+    bad = [k for k in infs if !(abs(Hb[k]) > fmax && signbit(Hb[k]) == signbit(H[k]))]
+    if !isempty(bad)
+        k = first(bad)
+        return (:inf, length(infs) - length(bad),
+                "$(length(bad)) Inf entries where the BigFloat value is representable or of the other sign; " *
+                "first $(Tuple(k)): $(H[k]) vs BigFloat " * @sprintf("%.4e", Hb[k]))
+    end
+    return (:ok, length(infs), "")
+end
+
 function _task_probe(inst, iset)
     S = inst.spec.singular[iset]
     P = PMOD[]
     rows = Dict{String, Any}[]
     fails = Tuple{Symbol, String}[]
-    S.applies(inst) || return (probe = rows, fails = fails, set = S.name, nobj = inst.nobj, nvar = inst.nvar)
+    total_overflow = 0
+    S.applies(inst) || return (probe = rows, fails = fails, set = S.name, nobj = inst.nobj, nvar = inst.nvar,
+                               ulp_overflow = 0)
     for xS in S.bases(inst)
         xS = Float64.(xS)
         # rows expected to throw at xS: every declared set containing xS
@@ -587,14 +663,17 @@ function _task_probe(inst, iset)
         end
         for d in S.directions(xS, inst)
             d = Float64.(d)
-            # S + 1 ulp in Float64, every row finite
+            # S + 1 ulp in Float64: no exception, no NaN, ±Inf only by true overflow
             x1 = _ulp_step.(xS, d)
             ulp_ok = true
+            n_overflow = 0
             for i in 1:inst.nobj
-                kind, fin = _throws_domain(inst.prob, P, x1, i)
-                if !(kind === :value && fin)
+                status, nov, msg = ulp_check(inst.prob, P, x1, i)
+                n_overflow += nov
+                total_overflow += nov
+                if status !== :ok
                     ulp_ok = false
-                    push!(fails, (:probe_ulp, "$(S.name) obj $i at xS+ulp=$(x1) ($(kind))"))
+                    push!(fails, (Symbol("probe_ulp_$(status)"), "$(S.name) obj $i: $(msg) at xS+ulp=$(x1)"))
                 end
             end
             for i in S.rows
@@ -618,11 +697,12 @@ function _task_probe(inst, iset)
                     "normH" => ns, "e_exata" => es, "rate" => _fit_rate(Float64.(ts), ns),
                     "max_e_exata" => maximum(filter(!isnan, es); init = 0.0),
                     "thrown_at_S_64" => at_S["64"], "thrown_at_S_big" => at_S["big"],
-                    "predicted" => predicted, "ulp_finite" => ulp_ok))
+                    "predicted" => predicted, "ulp_ok" => ulp_ok, "ulp_overflow_entries" => n_overflow))
             end
         end
     end
-    return (probe = rows, fails = fails, set = S.name, nobj = inst.nobj, nvar = inst.nvar)
+    return (probe = rows, fails = fails, set = S.name, nobj = inst.nobj, nvar = inst.nvar,
+            ulp_overflow = total_overflow)
 end
 
 # ---------------------------------------------------------------------------
@@ -666,17 +746,25 @@ function plan_tasks(fam::Family; scale = 1.0, problems = nothing)
                                     lo = inst.lo, hi = inst.hi, n_random = length(rpts),
                                     n_structural = length(spts), is_default = inst.is_default,
                                     problem = spec.name, dim = _kwstr(spec.dims[id]),
-                                    param = _kwstr(spec.params[ipar]))
+                                    param = _kwstr(spec.params[ipar]), df_objectives = inst.df_objs)
             allpts = vcat(spts, rpts)
             B = batch_size(n)
+            # cost model of a task, for the progress estimate only: per point and
+            # objective, ADf + ADg = 1 and DFf = 4 (DFf was ~80 % in phase 0), times n³
+            n3 = Float64(max(n, 1))^3
+            wpt = (inst.nobj + 4 * length(inst.df_objs)) * n3
             for chunk in Iterators.partition(allpts, B)
-                push!(tasks, (kind = :points, ip = ip, id = id, ipar = ipar, iset = 0, points = collect(chunk)))
+                push!(tasks, (kind = :points, ip = ip, id = id, ipar = ipar, iset = 0,
+                              points = collect(chunk), w = length(chunk) * wpt))
             end
             push!(tasks, (kind = :sanity, ip = ip, id = id, ipar = ipar, iset = 0,
-                          points = rpts[1:min(20, end)]))
-            for iset in eachindex(spec.singular)
+                          points = rpts[1:min(20, end)], w = min(20, length(rpts)) * 0.1 * n3))
+            for (iset, S) in enumerate(spec.singular)
+                # 40 values of t per path and row, one ADf each (½ unit)
+                npaths = S.applies(inst) ? sum(xS -> length(S.directions(Float64.(xS), inst)), S.bases(inst); init = 0) : 0
                 push!(tasks, (kind = :probe, ip = ip, id = id, ipar = ipar, iset = iset,
-                              points = Tuple{Symbol, Vector{Float64}}[]))
+                              points = Tuple{Symbol, Vector{Float64}}[],
+                              w = 40 * 0.5 * max(npaths, 1) * length(S.rows) * n3))
             end
         end
     end
@@ -694,18 +782,137 @@ function _rss_kb(pid)
     return 0
 end
 
-"""
-    run_battery(; family, out, nworkers, pin, scale, mutant, problems, heap_gb, rss_limit_gb)
+# ---------------------------------------------------------------------------
+# Progress file (retrospective of the phase-1 pilots, decision 2(a)): the run
+# log only shows the queue at the end, so `progress.txt` in the output
+# directory is rewritten every `progress` seconds while the run lasts.
+# ---------------------------------------------------------------------------
 
-Entry point used by `run.jl`. Writes `report.json` and `report.md` to `out`.
+Base.@kwdef mutable struct Progress
+    path::String
+    family::String = "?"
+    commit::String = "?"
+    nworkers::Int = 0
+    state::String = "starting"
+    t_start::Float64 = time()
+    t_queue::Float64 = NaN
+    ntasks::Int = 0
+    wtotal::Float64 = 0.0
+    ndone::Int = 0
+    wdone::Float64 = 0.0
+    fails::Dict{String, Int} = Dict{String, Int}()
+    errors::Int = 0
+    exceed::Dict{String, Int} = Dict("e_exata" => 0, "e_grad" => 0, "e_df" => 0, "e_64" => 0,
+                                     "convexity" => 0)
+    master::Int = getpid()
+    pids::Vector{Int} = Int[]
+    peak::Dict{Int, Int} = Dict{Int, Int}()
+    rss_limit_gb::Real = 0
+    killed::Vector{String} = String[]
+    verdict::String = ""
+end
+
+_hms(s) = isfinite(s) ? @sprintf("%02d:%02d:%02d", floor(Int, s / 3600), floor(Int, s / 60) % 60, floor(Int, s) % 60) : "unknown"
+_stamp(t) = Libc.strftime("%Y-%m-%dT%H:%M:%S", t)      # local time
+
+"""
+Count, for the progress file, the failures carried by one task result: failure
+kinds, task errors, and points above the thresholds (the verdict itself is
+computed at the end from the aggregated maxima).
+"""
+function progress_update!(p::Progress, r, w)
+    p.ndone += 1
+    p.wdone += w
+    if r.kind === :error
+        p.errors += 1
+        return p
+    end
+    for (k, _) in r.fails
+        p.fails[string(k)] = get(p.fails, string(k), 0) + 1
+    end
+    if r.kind === :points
+        for m in r.metrics
+            p.exceed["e_exata"] += count(>(TH_EXACT), get(m, :e_exata, Float64[]))
+            p.exceed["e_grad"] += count(>(TH_EXACT), get(m, :e_grad, Float64[]))
+            p.exceed["e_df"] += count(>(TH_DF), get(m, :e_df, Float64[]))
+            p.exceed["e_64"] += count(>(TH_64), get(m, :e_64, Float64[]))
+            p.exceed["convexity"] += count(<(-1e-10), get(m, :mineig, Float64[]))
+        end
+    end
+    return p
+end
+
+function write_progress(p::Progress)
+    t = time()
+    io = IOBuffer()
+    println(io, "# Hessian battery progress (rewritten periodically; see README)")
+    println(io, "state: ", p.state, isempty(p.verdict) ? "" : " ($(p.verdict))")
+    println(io, "family: ", p.family, "  commit: ", p.commit, "  workers: ", p.nworkers)
+    println(io, "updated: ", _stamp(t), "  started: ", _stamp(p.t_start))
+    elapsed = t - p.t_start
+    if p.ntasks > 0
+        fw = p.wtotal > 0 ? p.wdone / p.wtotal : 0.0
+        ft = p.ndone / p.ntasks
+        q = t - p.t_queue
+        println(io, @sprintf("tasks: %d/%d (%.1f %%); work by the cost model: %.1f %%", p.ndone, p.ntasks, 100ft, 100fw))
+        println(io, "elapsed: ", _hms(elapsed), "  (queue ", _hms(q), ")")
+        for (lab, f) in (("cost model", fw), ("task count", ft))
+            if p.state == "running" && f > 0
+                eta = q * (1 / f - 1)
+                println(io, "eta ($lab): ", _hms(eta), "  -> finish ~ ", _stamp(t + eta))
+            end
+        end
+    else
+        println(io, "elapsed: ", _hms(elapsed))
+    end
+    peak = isempty(p.peak) ? (0, 0) : findmax(p.peak)
+    println(io, "rss peak MiB: ", peak[1] > 0 ? "max $(peak[1] ÷ 1024) (pid $(peak[2]))" : "not measured (no /proc)",
+            "; limit ", round(Int, p.rss_limit_gb * 1024), "; killed: ", isempty(p.killed) ? "none" : join(p.killed, ", "))
+    nf = sum(values(p.fails); init = 0) + p.errors + sum(v for (k, v) in p.exceed if k != "convexity")
+    if nf == 0 && isempty(p.killed)
+        println(io, "failures so far: none")
+    else
+        println(io, "failures so far:")
+        isempty(p.fails) || println(io, "  checks: ", join(["$k=$v" for (k, v) in sort(collect(p.fails))], ", "))
+        p.errors > 0 && println(io, "  task errors: ", p.errors)
+    end
+    println(io, "points above threshold: e_exata>", TH_EXACT, " ", p.exceed["e_exata"], ", e_grad>", TH_EXACT, " ",
+            p.exceed["e_grad"], ", e_df>", TH_DF, " ", p.exceed["e_df"], ", e_64>", TH_64, " ", p.exceed["e_64"],
+            "; convexity (reported only) ", p.exceed["convexity"])
+    println(io, "pids: master ", p.master, isempty(p.pids) ? "" : "; workers " * join(sort(p.pids), ","))
+    tmp = p.path * ".tmp"
+    write(tmp, String(take!(io)))
+    mv(tmp, p.path; force = true)
+    return nothing
+end
+
+function _safe_write_progress(p)
+    try
+        write_progress(p)
+    catch e
+        @warn "progress.txt not written" exception = e
+    end
+end
+
+"""
+    run_battery(; family, out, nworkers, pin, scale, mutant, problems, heap_gb, rss_limit_gb, progress)
+
+Entry point used by `run.jl`. Writes `report.json`, `report.md` and
+`summary.toml` to `out`, and `progress.txt` there every `progress` seconds
+while it runs.
 """
 function run_battery(; family::AbstractString, out::AbstractString, nworkers::Int = 1,
                      pin = nothing, scale = 1.0, mutant = nothing, problems = nothing,
-                     heap_gb = 4, rss_limit_gb = 16, julia = Base.julia_cmd().exec[1])
+                     heap_gb = 4, rss_limit_gb = 16, julia = Base.julia_cmd().exec[1],
+                     progress = 30)
     setprecision(BigFloat, BIG_PREC)
     t_start = time()
     mkpath(out)
     repo = normpath(joinpath(pkgdir(MOP)))
+    prog = Progress(path = joinpath(out, "progress.txt"), t_start = t_start,
+                    family = splitext(basename(family))[1], commit = _git(repo, "rev-parse", "--short=7", "HEAD"),
+                    nworkers = nworkers, rss_limit_gb = rss_limit_gb)
+    _safe_write_progress(prog)
     src = joinpath(repo, "src")
     work = joinpath(out, "work")
     ad = make_copy(src, joinpath(work, "ad"), "MultiObjectiveProblemsAD"; real = true)
@@ -731,6 +938,8 @@ function run_battery(; family::AbstractString, out::AbstractString, nworkers::In
     winfo = [remotecall_fetch((c) -> Base.invokelatest(HessianBattery.worker_init, c), w, cfg) for w in ws]
     worker_init(cfg)                       # master builds instances to plan the points
     fam = FAMILY[]
+    prog.state = "planning"
+    _safe_write_progress(prog)
     # the family closures were defined after this method was compiled
     tasks, info, rejected = Base.invokelatest(plan_tasks, fam; scale = scale, problems = problems)
     @info "battery" family = fam.name tasks = length(tasks) instances = length(info) workers = length(ws)
@@ -754,6 +963,15 @@ function run_battery(; family::AbstractString, out::AbstractString, nworkers::In
 
     ndone = Ref(0)
     t_queue = time()
+    prog.family, prog.state, prog.t_queue = fam.name, "running", t_queue
+    prog.ntasks, prog.wtotal = length(tasks), sum(t -> t.w, tasks; init = 0.0)
+    prog.pids = [p for p in keys(pids) if p != getpid()]
+    prog.peak, prog.killed = peak, killed
+    _safe_write_progress(prog)
+    reporter = @async while !done[]
+        sleep(progress)
+        done[] || _safe_write_progress(prog)
+    end
     f = t -> begin
         r = try
             nworkers > 0 ? remotecall_fetch(HessianBattery.run_task, default_worker_pool(), t) : run_task(t)
@@ -762,6 +980,7 @@ function run_battery(; family::AbstractString, out::AbstractString, nworkers::In
              label = info[(t.ip, t.id, t.ipar)].label, pid = 0, npts = length(t.points))
         end
         ndone[] += 1
+        progress_update!(prog, r, t.w)
         if ndone[] % max(1, length(tasks) ÷ 20) == 0
             @info @sprintf("%d/%d tasks, %.0f s", ndone[], length(tasks), time() - t_queue)
         end
@@ -770,6 +989,8 @@ function run_battery(; family::AbstractString, out::AbstractString, nworkers::In
     results = asyncmap(f, tasks; ntasks = length(ws))
     done[] = true
     wall = time() - t_start
+    prog.state = "aggregating"
+    _safe_write_progress(prog)
     nworkers > 0 && rmprocs(workers())
 
     meta = Dict{String, Any}(
@@ -797,12 +1018,15 @@ function run_battery(; family::AbstractString, out::AbstractString, nworkers::In
     open(joinpath(out, "summary.toml"), "w") do io
         TOML.print(io, Dict("pass" => rep["pass"], "probe_ok" => rep["probe_ok"],
             "flags" => rep["flags"], "structural_failures" => rep["structural_failures"],
+            "probe_failures" => rep["probe_failures"], "ulp_overflow_entries" => rep["ulp_overflow_entries"],
             "ad_copy_failures" => rep["ad_copy_failures"], "task_errors" => length(rep["task_errors"]),
             "wall_seconds" => meta["wall_seconds"], "cpu_seconds" => rep["cpu_seconds"],
             "workers" => meta["workers"], "commit" => meta["commit"], "host" => meta["host"],
-            "seconds_by_problem" => rep["seconds_by_problem"]))
+            "seconds_by_problem" => rep["seconds_by_problem"], "df_sampled" => rep["df_sampled"]))
     end
     rm(work; recursive = true, force = true)
+    prog.state, prog.verdict = "finished", rep["pass"] ? "PASS" : "FAIL"
+    _safe_write_progress(prog)
     return rep
 end
 
@@ -820,11 +1044,13 @@ function aggregate(results, info, rejected, meta)
     probes = Dict{String, Any}[]
     errors = String[]
     time_by_problem = Dict{String, Float64}()
+    ulp_overflow = 0             # Inf entries at S + 1 ulp justified by a true overflow
     for (key, inf) in info
         inst[key] = Dict{String, Any}("label" => inf.label, "problem" => inf.problem, "dim" => inf.dim,
             "param" => inf.param, "nvar" => inf.nvar, "nobj" => inf.nobj,
             "n_random" => inf.n_random, "n_structural" => inf.n_structural,
             "is_default" => inf.is_default, "seconds" => 0.0,
+            "df_objectives" => inf.df_objectives, "df_sampled" => length(inf.df_objectives) < inf.nobj,
             "objectives" => [Dict{String, Any}("metrics" => Dict{Symbol, Vector{Float64}}(),
                                                "worst" => Dict{Symbol, Any}(),
                                                "singular_points" => 0, "failed_points" => 0)
@@ -860,6 +1086,7 @@ function aggregate(results, info, rejected, meta)
                 end
             end
         elseif r.kind === :probe
+            ulp_overflow += r.ulp_overflow
             for row in r.probe
                 row["instance"] = r.label
                 push!(probes, row)
@@ -877,6 +1104,7 @@ function aggregate(results, info, rejected, meta)
             m = O["metrics"]
             s = Dict{String, Any}("instance" => I["label"], "obj" => i,
                 "points" => length(get(m, :e_exata, Float64[])),
+                "df_points" => length(get(m, :e_df, Float64[])), "df" => i in I["df_objectives"],
                 "singular_points" => O["singular_points"], "failed_points" => O["failed_points"])
             for k in (:e_exata, :e_grad, :e_df, :e_64, :e_32)
                 v = get(m, k, Float64[])
@@ -903,6 +1131,7 @@ function aggregate(results, info, rejected, meta)
         end
     end
     probe_ok = !any(k -> startswith(k, "probe"), keys(failcount))
+    probe_fails = Dict(k => v for (k, v) in failcount if startswith(k, "probe"))
     structural = Dict(k => v for (k, v) in failcount if !startswith(k, "probe") && !startswith(k, "ad_"))
     ad_fails = Dict(k => v for (k, v) in failcount if startswith(k, "ad_"))
     pass = all(v == 0 for (k, v) in flags if k != "convexity_contradiction") &&
@@ -910,8 +1139,18 @@ function aggregate(results, info, rejected, meta)
            isempty(meta["rss_killed"])
     instances = [Dict{String, Any}(k => v for (k, v) in I if k != "objectives") for I in values(inst)]
     sort!(instances; by = d -> d["label"])
+    # nobj > 10: objectives checked against DFf, and those that actually got an e_df
+    df_sampled = Dict{String, Any}()
+    for I in instances
+        I["df_sampled"] || continue
+        got = [s["obj"] for s in rows if s["instance"] == I["label"] && s["df_points"] > 0]
+        df_sampled[I["label"]] = Dict("nobj" => I["nobj"], "objectives" => I["df_objectives"],
+                                      "with_e_df" => sort(got))
+    end
     return Dict{String, Any}("meta" => meta, "pass" => pass, "flags" => flags,
         "structural_failures" => structural, "ad_copy_failures" => ad_fails,
+        "probe_failures" => probe_fails, "ulp_overflow_entries" => ulp_overflow,
+        "df_sampled" => df_sampled,
         "failure_examples" => fails, "probe_ok" => probe_ok, "probe" => probes,
         "task_errors" => errors, "rejected_configurations" => rejected,
         "instances" => instances, "objectives" => rows,
@@ -965,23 +1204,39 @@ function report_md(rep)
     if isempty(rep["probe"])
         println(io, "No singular set declared.")
     else
-        println(io, "| Instance | set | obj | xS | d | rate | ‖H‖ at t=1e-1, 1e-10, 1e-40 | max e_exata | thrown at S (64/big) | predicted | S+ulp finite |")
+        println(io, "| Instance | set | obj | xS | d | rate | ‖H‖ at t=1e-1, 1e-10, 1e-40 | max e_exata | thrown at S (64/big) | predicted | S+ulp ok (Inf by overflow) |")
         println(io, "| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |")
         for p in rep["probe"]
             nH = p["normH"]
             println(io, "| $(p["instance"]) | $(p["set"]) | $(p["obj"]) | $(p["xS"]) | $(p["d"]) | ",
                     @sprintf("%.3f", p["rate"]), " | $(_fmt(nH[1])), $(_fmt(nH[10])), $(_fmt(nH[40])) | ",
-                    "$(_fmt(p["max_e_exata"])) | $(p["thrown_at_S_64"])/$(p["thrown_at_S_big"]) | $(p["predicted"]) | $(p["ulp_finite"]) |")
+                    "$(_fmt(p["max_e_exata"])) | $(p["thrown_at_S_64"])/$(p["thrown_at_S_big"]) | $(p["predicted"]) | ",
+                    "$(p["ulp_ok"]) ($(p["ulp_overflow_entries"])) |")
         end
-        println(io, "\nProbe failures: ", rep["probe_ok"] ? "none." : "see `failure_examples` (keys `probe_*`).")
+        println(io, "\nS + 1 ulp (`Float64`): no exception and no `NaN`; `±Inf` only in entries whose `BigFloat` value ",
+                "exceeds `floatmax(Float64)` in magnitude, with the same sign (true overflow; ",
+                "$(rep["ulp_overflow_entries"]) such entries).")
+        if rep["probe_ok"]
+            println(io, "\nProbe failures: none.")
+        else
+            println(io, "\nProbe failures:\n")
+            for (k, v) in sort(collect(rep["probe_failures"]))
+                println(io, "- `$k`: $v")
+                for e in first(rep["failure_examples"][k], 3); println(io, "  - $(first(e, 400))"); end
+            end
+        end
     end
     println(io, "\n## Instances\n")
-    println(io, "| Instance | nvar | nobj | random | structural | default | CPU s |")
-    println(io, "| --- | --- | --- | --- | --- | --- | --- |")
+    println(io, "| Instance | nvar | nobj | random | structural | default | DFf objectives | CPU s |")
+    println(io, "| --- | --- | --- | --- | --- | --- | --- | --- |")
     for I in rep["instances"]
+        dfo = I["df_sampled"] ? join(I["df_objectives"], ", ") : "all"
         println(io, "| $(I["label"]) | $(I["nvar"]) | $(I["nobj"]) | $(I["n_random"]) | $(I["n_structural"]) | $(I["is_default"]) | ",
-                @sprintf("%.1f", I["seconds"]), " |")
+                "$dfo | ", @sprintf("%.1f", I["seconds"]), " |")
     end
+    println(io, "\nWith nobj > $(DF_SAMPLE_ABOVE), `DFf` (hence `e_df`) only on objectives 1, ⌈m/2⌉, m and ",
+            "$(DF_SAMPLE_EXTRA) more drawn by the seed (column above; `—` in the metrics table); `Hbig`, `ADf`, `ADg` ",
+            "and the structural checks on every objective.")
     if !isempty(rep["rejected_configurations"])
         println(io, "\nRejected by the constructor (not failures):\n")
         for r in rep["rejected_configurations"]

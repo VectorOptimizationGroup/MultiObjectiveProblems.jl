@@ -11,6 +11,7 @@
 #   --out DIR          output directory (default results/<FAMILY>/<commit7>[-<mutant>])
 #   --heap GB          --heap-size-hint of each worker (default 4)
 #   --rss-limit GB     kill a worker whose RSS exceeds this (default 16)
+#   --progress S       rewrite DIR/progress.txt every S seconds (default 30)
 using HessianBattery
 import MultiObjectiveProblems
 
@@ -58,7 +59,8 @@ function main(args)
         scale = parse(Float64, get(opts, "scale", "1")),
         mutant = mutant, problems = problems,
         heap_gb = parse(Int, get(opts, "heap", "4")),
-        rss_limit_gb = parse(Int, get(opts, "rss-limit", "16")))
+        rss_limit_gb = parse(Int, get(opts, "rss-limit", "16")),
+        progress = parse(Float64, get(opts, "progress", "30")))
     println("verdict: ", rep["pass"] ? "PASS" : "FAIL", "  report: ", joinpath(out, "report.md"))
     return rep
 end

@@ -78,6 +78,7 @@ function main(args)
         push!(runs, (label = label, ran = ok_run, ok = caught, wall = time() - t0, summary = s))
         println(rpad(label, 28), ok_run ? (caught ? "OK" : "UNEXPECTED") : "RUN FAILED",
                 @sprintf("  %.0f s", time() - t0))
+        flush(stdout)
     end
     progress(nothing)
     io = IOBuffer()
@@ -90,7 +91,7 @@ function main(args)
                  "pass=$(s["pass"]); flags $(filter(p -> p[2] > 0, s["flags"])); structural $(s["structural_failures"]); " *
                  "probe_ok=$(s["probe_ok"]) $(s["probe_failures"]); S+ulp overflow entries $(s["ulp_overflow_entries"])"
         isempty(s) || isempty(s["df_sampled"]) ||
-            (detail *= "; DFf sample " * join(["$k: $(v["objectives"])" for (k, v) in sort(collect(s["df_sampled"]))], ", "))
+            (detail *= "; DFf sample " * join(["$k: $(v["objectives"])" for (k, v) in sort(collect(s["df_sampled"]); by = first)], ", "))
         println(io, "| $(r.label) | $(r.ok ? "expected" : "UNEXPECTED") | $(round(Int, r.wall)) | $detail |")
     end
     println(io, "\nMutants:\n")

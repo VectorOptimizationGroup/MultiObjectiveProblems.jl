@@ -101,11 +101,17 @@ by a dynamic queue. Outputs: `report.json`, `report.md` and `summary.toml` in
 **Progress.** While the run lasts, `progress.txt` in the output directory is
 rewritten every `--progress` seconds: state (`starting`, `planning`,
 `running`, `aggregating`, `finished` with the verdict), tasks done and total,
-elapsed time, two estimates of the end (by a cost model, points × (objectives
-+ 4 × objectives with `DFf`) × n³, and by task count; the queue starts with the
-largest instances, so both are pessimistic at first), peak RSS, failures so far
-(check failures by kind, task errors, points above each threshold) and the
-pids. `validate.jl` writes its own `progress.txt` (runs done) in its output
+elapsed time, two estimates of the end, peak RSS, failures so far (check
+failures by kind, task errors, points above each threshold) and the pids. The
+first estimate takes the work left in each instance, by a cost model (points ×
+(objectives + 4 × objectives with `DFf`) × n³), times the CPU seconds per unit
+measured on the instance's done tasks (else on its problem's, else on all),
+divided by the workers; the second, by task count, is cruder (the queue starts
+with the largest instances). Early on, a problem without done tasks borrows the
+rate of others, so the first estimate can be far off when the cost of `fᵢ`
+differs between problems (ZDT4's cosines against ZDT1's sums: 2 min estimated
+after 36 s, 40 min real, locally); it holds once every problem has done tasks.
+Both include compilation in the first tasks. `validate.jl` writes its own `progress.txt` (runs done) in its output
 root; each run has its own in its subdirectory.
 
 ## Remote run

@@ -792,7 +792,7 @@ Base.@kwdef mutable struct Progress
     path::String
     family::String = "?"
     commit::String = "?"
-    nworkers::Int = 0
+    nworkers::Int = 0                  # 0 = in-process
     state::String = "starting"
     t_start::Float64 = time()
     t_queue::Float64 = NaN
@@ -800,6 +800,11 @@ Base.@kwdef mutable struct Progress
     wtotal::Float64 = 0.0
     ndone::Int = 0
     wdone::Float64 = 0.0
+    # per instance: total and done weight, CPU seconds of done tasks, problem name
+    inst_w::Dict{Any, Float64} = Dict{Any, Float64}()
+    inst_wdone::Dict{Any, Float64} = Dict{Any, Float64}()
+    inst_sec::Dict{Any, Float64} = Dict{Any, Float64}()
+    inst_problem::Dict{Any, String} = Dict{Any, String}()
     fails::Dict{String, Int} = Dict{String, Int}()
     errors::Int = 0
     exceed::Dict{String, Int} = Dict("e_exata" => 0, "e_grad" => 0, "e_df" => 0, "e_64" => 0,
@@ -820,9 +825,12 @@ Count, for the progress file, the failures carried by one task result: failure
 kinds, task errors, and points above the thresholds (the verdict itself is
 computed at the end from the aggregated maxima).
 """
-function progress_update!(p::Progress, r, w)
+function progress_update!(p::Progress, r, t)
     p.ndone += 1
-    p.wdone += w
+    p.wdone += t.w
+    key = (t.ip, t.id, t.ipar)
+    p.inst_wdone[key] = get(p.inst_wdone, key, 0.0) + t.w
+    p.inst_sec[key] = get(p.inst_sec, key, 0.0) + r.seconds
     if r.kind === :error
         p.errors += 1
         return p
@@ -842,6 +850,33 @@ function progress_update!(p::Progress, r, w)
     return p
 end
 
+# Remaining CPU seconds: the weight left in each instance times the CPU seconds
+# per unit of weight measured on its done tasks (else on the done tasks of the
+# same problem, else on all done tasks). The cost model gives the shape (n³,
+# objectives, DFf sample); the measured rate absorbs what it misses (the cost
+# of fᵢ, compilation).
+function _remaining_cpu(p::Progress)
+    wd = sum(values(p.inst_wdone); init = 0.0)
+    wd > 0 || return NaN
+    global_rate = sum(values(p.inst_sec); init = 0.0) / wd
+    prob_w, prob_s = Dict{String, Float64}(), Dict{String, Float64}()
+    for (k, w) in p.inst_wdone
+        pr = p.inst_problem[k]
+        prob_w[pr] = get(prob_w, pr, 0.0) + w
+        prob_s[pr] = get(prob_s, pr, 0.0) + p.inst_sec[k]
+    end
+    rem = 0.0
+    for (k, W) in p.inst_w
+        w = get(p.inst_wdone, k, 0.0)
+        left = W - w
+        left > 0 || continue
+        pr = p.inst_problem[k]
+        rate = w > 0 ? p.inst_sec[k] / w : get(prob_w, pr, 0.0) > 0 ? prob_s[pr] / prob_w[pr] : global_rate
+        rem += left * rate
+    end
+    return rem
+end
+
 function write_progress(p::Progress)
     t = time()
     io = IOBuffer()
@@ -856,17 +891,18 @@ function write_progress(p::Progress)
         q = t - p.t_queue
         println(io, @sprintf("tasks: %d/%d (%.1f %%); work by the cost model: %.1f %%", p.ndone, p.ntasks, 100ft, 100fw))
         println(io, "elapsed: ", _hms(elapsed), "  (queue ", _hms(q), ")")
-        for (lab, f) in (("cost model", fw), ("task count", ft))
-            if p.state == "running" && f > 0
-                eta = q * (1 / f - 1)
-                println(io, "eta ($lab): ", _hms(eta), "  -> finish ~ ", _stamp(t + eta))
-            end
+        if p.state == "running" && p.ndone > 0
+            eta = _remaining_cpu(p) / max(p.nworkers, 1)
+            println(io, "eta (measured rate per instance): ", _hms(eta), "  -> finish ~ ", _stamp(t + eta))
+            eta = q * (1 / ft - 1)
+            println(io, "eta (task count): ", _hms(eta), "  -> finish ~ ", _stamp(t + eta))
         end
     else
         println(io, "elapsed: ", _hms(elapsed))
     end
     peak = isempty(p.peak) ? (0, 0) : findmax(p.peak)
-    println(io, "rss peak MiB: ", peak[1] > 0 ? "max $(peak[1] ÷ 1024) (pid $(peak[2]))" : "not measured (no /proc)",
+    println(io, "rss peak MiB: ", peak[1] > 0 ? "max $(peak[1] ÷ 1024) (pid $(peak[2]))" :
+                isempty(p.peak) ? "not sampled yet" : "not measured (no /proc)",
             "; limit ", round(Int, p.rss_limit_gb * 1024), "; killed: ", isempty(p.killed) ? "none" : join(p.killed, ", "))
     nf = sum(values(p.fails); init = 0) + p.errors + sum(v for (k, v) in p.exceed if k != "convexity")
     if nf == 0 && isempty(p.killed)
@@ -965,6 +1001,11 @@ function run_battery(; family::AbstractString, out::AbstractString, nworkers::In
     t_queue = time()
     prog.family, prog.state, prog.t_queue = fam.name, "running", t_queue
     prog.ntasks, prog.wtotal = length(tasks), sum(t -> t.w, tasks; init = 0.0)
+    for t in tasks
+        key = (t.ip, t.id, t.ipar)
+        prog.inst_w[key] = get(prog.inst_w, key, 0.0) + t.w
+        prog.inst_problem[key] = info[key].problem
+    end
     prog.pids = [p for p in keys(pids) if p != getpid()]
     prog.peak, prog.killed = peak, killed
     _safe_write_progress(prog)
@@ -980,7 +1021,7 @@ function run_battery(; family::AbstractString, out::AbstractString, nworkers::In
              label = info[(t.ip, t.id, t.ipar)].label, pid = 0, npts = length(t.points))
         end
         ndone[] += 1
-        progress_update!(prog, r, t.w)
+        progress_update!(prog, r, t)
         if ndone[] % max(1, length(tasks) ÷ 20) == 0
             @info @sprintf("%d/%d tasks, %.0f s", ndone[], length(tasks), time() - t_queue)
         end

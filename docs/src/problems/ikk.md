@@ -12,9 +12,10 @@ optimal?” [IKK2001](@cite).
 |:---|---:|---:|---:|---:|
 | `IKK1` | 2 | 3 | -50.0 | 50.0 |
 
-An analytical Jacobian is registered. Hessians are not registered. The
-catalog metadata classifies all three objectives as not strictly convex
-(`:not_strictly_convex`).
+An analytical Jacobian and objective Hessians are registered. The objective
+Hessians are constant: ``\nabla^2 f_1 = \nabla^2 f_2 = \operatorname{diag}(2, 0)``
+and ``\nabla^2 f_3 = \operatorname{diag}(0, 2)``. The catalog metadata
+classifies all three objectives as not strictly convex (`:not_strictly_convex`).
 
 ## Mathematical formulation
 
@@ -51,8 +52,10 @@ julia> values = eval_f(prob, x);
 
 julia> J = eval_jacobian(prob, x);
 
-julia> (length(values), size(J))
-(3, (3, 2))
+julia> H = eval_hessian(prob, x);
+
+julia> (length(values), size(J), length(H), size(H[1]))
+(3, (3, 2), 3, (2, 2))
 ```
 
 ## Constructor reference

@@ -61,7 +61,9 @@ function KW2()
     # Each objective is a sum of terms u(x) * exp(phi(x)), with u a polynomial
     # and phi a quadratic whose Hessian is -2I (the linear term of f1 has a zero
     # Hessian). The entries below are the derivatives of the gradient rows
-    # above, term by term, with the polynomial factors multiplied out.
+    # above, term by term, grouped by exponential. q and r are the polynomial
+    # factors of exp(-x1^2 - x2^2), q1 and r2 their derivatives; the other short
+    # names (a, b, c, ...) are local to each closure.
     d2f1_dx2 = function (H::AbstractMatrix{T}, x::AbstractVector{T}) where {T <: AbstractFloat}
         ea = exp(-x[1]^2 - (x[2] + one(T))^2)
         eb = exp(-x[1]^2 - x[2]^2)

@@ -5,8 +5,8 @@
 #
 # Special points (not singular), all inside the box:
 #   - the grid of zeros of the factors, x1 in {-2, -1/sqrt(15), 0, 1/sqrt(15), 1}
-#     and x2 in {-1, -1/sqrt(15), 0, 1/sqrt(15), 2}: 1 - x1 and x1 + 2 (f1),
-#     x2 + 1 (f1, f2), 2 - x2 (f2), x1 and x2, the derivatives 1/5 - 3 x1^2 (f1)
+#     and x2 in {-1, -1/sqrt(15), 0, 1/sqrt(15), 2}: 1 - x1 and x2 + 1 (f1, f2),
+#     x1 + 2 (f1), 2 - x2 (f2), x1 and x2, the derivatives 1/5 - 3 x1^2 (f1)
 #     and -1/5 + 3 x2^2 (f2) of the polynomial factors of exp(-x1^2 - x2^2);
 #     it holds the centres of the five exponentials, (0, -1), (0, 0), (-2, 0),
 #     (1, 0) and (0, 2);

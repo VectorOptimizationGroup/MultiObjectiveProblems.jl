@@ -18,8 +18,8 @@ period in each variable and is sufficient to represent the full image set
 ``F(\mathbb{R}^2)``. [`recommended_bounds`](@ref) returns this square; it is a
 sampling window, not a variable-bound specification.
 
-An analytical Jacobian is registered. Hessians are not registered. The
-catalog metadata classifies both objectives as not strictly convex
+An analytical Jacobian and objective Hessians are registered. The catalog
+metadata classifies both objectives as not strictly convex
 (`:not_strictly_convex`).
 
 ## Mathematical formulation
@@ -65,8 +65,10 @@ julia> values = eval_f(prob, x);
 
 julia> J = eval_jacobian(prob, x);
 
-julia> (length(values), size(J))
-(2, (2, 2))
+julia> H = eval_hessian(prob, x);
+
+julia> (length(values), size(J), length(H), size(H[1]))
+(2, (2, 2), 2, (2, 2))
 ```
 
 ## Constructor reference

@@ -26,9 +26,11 @@ In `VU1`, the objective Hessians are
 ```
 
 in `VU2`, they are the constant matrices ``\nabla^2 f_1 = 0`` and
-``\nabla^2 f_2 = \operatorname{diag}(2, 0)``. In `VU1`, the catalog metadata classifies ``f_1`` as not strictly
-convex (`:not_strictly_convex`) and ``f_2`` as strictly convex
-(`:strictly_convex`). In `VU2`, it classifies both objectives as not strictly
+``\nabla^2 f_2 = \operatorname{diag}(2, 0)``.
+
+The catalog metadata classifies ``f_1`` of `VU1` as not strictly convex
+(`:not_strictly_convex`) and ``f_2`` of `VU1` as strictly convex
+(`:strictly_convex`). It classifies both objectives of `VU2` as not strictly
 convex.
 
 ## Mathematical formulations

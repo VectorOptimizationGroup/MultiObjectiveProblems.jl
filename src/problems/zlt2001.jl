@@ -4,8 +4,7 @@
 Construct the `ZLT1` problem with configurable `nvar` and `nobj`.
 
 Requires `nobj >= 2` and `nvar >= nobj`. Each variable is bounded in
-`[-1000, 1000]`. An analytical Jacobian is registered; objective Hessians are
-not registered.
+`[-1000, 1000]`. An analytical Jacobian and objective Hessians are registered.
 """
 function ZLT1(; nvar::Int = 100, nobj::Int = 2)
     nobj >= 2 || throw(ArgumentError("nobj must be at least 2 for ZLT1"))
@@ -37,10 +36,23 @@ function ZLT1(; nvar::Int = 100, nobj::Int = 2)
         end
     end
 
+    # Every objective is a sum of squares with unit coefficients, so its
+    # Hessian is the constant 2I; the shift of x[idx] does not change it.
+    hessians = ntuple(m) do idx
+        function (H::AbstractMatrix{T}, x::AbstractVector{T}) where {T <: AbstractFloat}
+            fill!(H, zero(T))
+            @inbounds for i in 1:n
+                H[i, i] = T(2)
+            end
+            return H
+        end
+    end
+
     return MultiObjectiveProblem(
         n, m, objectives;
         name = meta.name,
         bounds = (fill(-1000.0, n), fill(1000.0, n)),
         jacobian = gradients,
+        hessian = hessians,
     )
 end

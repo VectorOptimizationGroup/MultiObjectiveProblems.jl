@@ -18,8 +18,8 @@ numerical experiment; it does not state this interval as a feasibility
 constraint. Accordingly, `SSFYY2` does not register variable bounds. The same
 interval is recommended when reproducing the source's initialization setup.
 
-An analytical Jacobian is registered. Hessians are not registered. The
-catalog metadata classifies ``f_1`` as not strictly convex
+An analytical Jacobian and objective Hessians are registered. The catalog
+metadata classifies ``f_1`` as not strictly convex
 (`:not_strictly_convex`) and ``f_2`` as strictly convex
 (`:strictly_convex`).
 
@@ -33,6 +33,14 @@ Let ``F:\mathbb{R}\to\mathbb{R}^2`` be defined by
 f_1(x) &= 10+x_1^2-10\cos\left(\frac{\pi x_1}{2}\right),\\
 f_2(x) &= (x_1-4)^2.
 \end{aligned}
+```
+
+The registered objective Hessians are
+
+```math
+\nabla^2 f_1(x)=2+\frac{5\pi^2}{2}\cos\left(\frac{\pi x_1}{2}\right),
+\qquad
+\nabla^2 f_2(x)=2.
 ```
 
 ## Usage
@@ -56,8 +64,10 @@ julia> values = eval_f(prob, x);
 
 julia> J = eval_jacobian(prob, x);
 
-julia> (length(values), size(J))
-(2, (2, 1))
+julia> H = eval_hessian(prob, x);
+
+julia> (length(values), size(J), length(H), size(H[1]))
+(2, (2, 1), 2, (1, 1))
 ```
 
 ## Constructor reference

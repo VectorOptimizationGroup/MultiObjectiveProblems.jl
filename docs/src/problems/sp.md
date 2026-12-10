@@ -17,7 +17,9 @@ finite search box. Accordingly, `SP1` does not register variable bounds. The
 box ``[-100,100]^2`` is recommended only as a practical finite search region
 when an algorithm requires one; it is not part of the problem definition.
 
-An analytical Jacobian is registered. Hessians are not registered. The
+An analytical Jacobian and objective Hessians are registered. The objective
+Hessians are constant: ``\nabla^2 f_1 = \begin{pmatrix} 4 & -2 \\ -2 & 2 \end{pmatrix}``
+and ``\nabla^2 f_2 = \begin{pmatrix} 2 & -2 \\ -2 & 4 \end{pmatrix}``. The
 catalog metadata classifies both objectives as strictly convex
 (`:strictly_convex`).
 
@@ -54,8 +56,10 @@ julia> values = eval_f(prob, x);
 
 julia> J = eval_jacobian(prob, x);
 
-julia> (length(values), size(J))
-(2, (2, 2))
+julia> H = eval_hessian(prob, x);
+
+julia> (length(values), size(J), length(H), size(H[1]))
+(2, (2, 2), 2, (2, 2))
 ```
 
 ## Constructor reference

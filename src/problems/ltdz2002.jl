@@ -2,8 +2,8 @@
     LTDZ1()
 
 Construct the fixed-dimension `LTDZ1` benchmark with three variables and three
-objectives. Each variable is bounded by `[0, 1]`. An analytical Jacobian is
-registered; objective Hessians are not registered.
+objectives. Each variable is bounded by `[0, 1]`. An analytical Jacobian and objective
+Hessians are registered.
 
 The constructor uses the third objective given for `LTDZ1` in Table XVI of
 Huband et al. (2006), rather than a literal transcription of Equation (8) in
@@ -64,6 +64,52 @@ function LTDZ1()
         return g
     end
 
+    h1 = function (H::AbstractMatrix{T}, x::AbstractVector{T}) where {T <: AbstractFloat}
+        halfpi = T(π) / T(2)
+        a = x[1] * halfpi
+        b = x[2] * halfpi
+        c = one(T) + x[3]
+        h2c = halfpi * halfpi * c
+        H[1, 1] = -h2c * cos(a) * cos(b)
+        H[2, 2] = H[1, 1]
+        H[1, 2] = h2c * sin(a) * sin(b)
+        H[2, 1] = H[1, 2]
+        H[1, 3] = -halfpi * sin(a) * cos(b)
+        H[3, 1] = H[1, 3]
+        H[2, 3] = -halfpi * cos(a) * sin(b)
+        H[3, 2] = H[2, 3]
+        H[3, 3] = zero(T)
+        return H
+    end
+
+    h2 = function (H::AbstractMatrix{T}, x::AbstractVector{T}) where {T <: AbstractFloat}
+        halfpi = T(π) / T(2)
+        a = x[1] * halfpi
+        b = x[2] * halfpi
+        c = one(T) + x[3]
+        h2c = halfpi * halfpi * c
+        H[1, 1] = -h2c * cos(a) * sin(b)
+        H[2, 2] = H[1, 1]
+        H[1, 2] = -h2c * sin(a) * cos(b)
+        H[2, 1] = H[1, 2]
+        H[1, 3] = -halfpi * sin(a) * sin(b)
+        H[3, 1] = H[1, 3]
+        H[2, 3] = halfpi * cos(a) * cos(b)
+        H[3, 2] = H[2, 3]
+        H[3, 3] = zero(T)
+        return H
+    end
+
+    h3 = function (H::AbstractMatrix{T}, x::AbstractVector{T}) where {T <: AbstractFloat}
+        halfpi = T(π) / T(2)
+        a = x[1] * halfpi
+        fill!(H, zero(T))
+        H[1, 1] = -halfpi * halfpi * (one(T) + x[3]) * sin(a)
+        H[1, 3] = halfpi * cos(a)
+        H[3, 1] = H[1, 3]
+        return H
+    end
+
     return MultiObjectiveProblem(
         n,
         m,
@@ -71,6 +117,7 @@ function LTDZ1()
         name = meta.name,
         bounds = (zeros(n), ones(n)),
         jacobian = (df1_dx, df2_dx, df3_dx),
+        hessian = (h1, h2, h3),
     )
 end
 

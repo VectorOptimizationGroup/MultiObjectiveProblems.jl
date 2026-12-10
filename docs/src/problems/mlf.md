@@ -13,9 +13,9 @@ both problems as `MLF1` and `MLF2` [Huband2006](@cite).
 
 ## Overview
 
-Both constructors have fixed dimensions and register analytical Jacobians.
-Objective Hessians are not registered. The catalog metadata classifies every
-objective as not strictly convex (`:not_strictly_convex`).
+Both constructors have fixed dimensions and register analytical Jacobians and
+objective Hessians. The catalog metadata classifies every objective as not
+strictly convex (`:not_strictly_convex`).
 
 | Problem | `nvar` | `nobj` | Registered bounds | Recommended working box |
 |:---|---:|---:|:---|:---|
@@ -37,6 +37,15 @@ Let ``F:[0,20]\to\mathbb{R}^2`` be defined by
 \begin{aligned}
 f_1(x) &= \left(1+\frac{x_1}{20}\right)\sin(x_1),\\
 f_2(x) &= \left(1+\frac{x_1}{20}\right)\cos(x_1).
+\end{aligned}
+```
+
+The registered objective Hessians are
+
+```math
+\begin{aligned}
+\nabla^2 f_1(x) &= \frac{\cos(x_1)}{10}-\left(1+\frac{x_1}{20}\right)\sin(x_1),\\
+\nabla^2 f_2(x) &= -\frac{\sin(x_1)}{10}-\left(1+\frac{x_1}{20}\right)\cos(x_1).
 \end{aligned}
 ```
 
@@ -62,6 +71,24 @@ This sign change preserves the Pareto-optimal decision set, while reflecting
 the Pareto front through the origin. Values in the source maximization
 convention are obtained as `-eval_f(prob, x)`.
 
+With ``t_1=x_1^2+x_2-11`` and ``t_2=x_1+x_2^2-7`` for ``f_1``, and
+``s_1=4x_1^2+2x_2-11`` and ``s_2=2x_1+4x_2^2-7`` for ``f_2``, the registered
+objective Hessians are
+
+```math
+\nabla^2 f_1(x)=\frac{1}{100}
+\begin{bmatrix}
+2t_1+4x_1^2+1 & 2x_1+2x_2\\
+2x_1+2x_2 & 1+2t_2+4x_2^2
+\end{bmatrix},
+\qquad
+\nabla^2 f_2(x)=\frac{1}{100}
+\begin{bmatrix}
+8s_1+64x_1^2+4 & 16x_1+16x_2\\
+16x_1+16x_2 & 4+8s_2+64x_2^2
+\end{bmatrix}.
+```
+
 ## Usage
 
 ```jldoctest mlf_usage
@@ -85,8 +112,10 @@ julia> source_values = -values;
 
 julia> J = eval_jacobian(prob, x);
 
-julia> (length(values), size(J), length(source_values))
-(2, (2, 2), 2)
+julia> H = eval_hessian(prob, x);
+
+julia> (length(values), size(J), length(source_values), length(H), size(H[1]))
+(2, (2, 2), 2, 2, (2, 2))
 ```
 
 ## Constructor reference

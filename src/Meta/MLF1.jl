@@ -3,5 +3,6 @@ MLF1_meta = ProblemMeta(
     name = "MLF1",              # Official problem name
     has_bounds = true,           # Box constraints present
     has_jacobian = true,         # Analytical Jacobian available
+    has_hessian = true,          # Analytical objective Hessians available
     strict_convexity = [:not_strictly_convex, :not_strictly_convex],
 )

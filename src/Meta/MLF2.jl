@@ -3,5 +3,6 @@ MLF2_meta = ProblemMeta(
     name = "MLF2",              # Official problem name
     has_bounds = false,          # No explicit variable bounds
     has_jacobian = true,         # Analytical Jacobian available
+    has_hessian = true,          # Analytical objective Hessians available
     strict_convexity = [:not_strictly_convex, :not_strictly_convex],
 )

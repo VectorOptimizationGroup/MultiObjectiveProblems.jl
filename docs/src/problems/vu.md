@@ -16,8 +16,17 @@ bounds are shown below.
 | `VU1` | 2 | 2 | ``[-3, -3]`` | ``[3, 3]`` |
 | `VU2` | 2 | 2 | ``[-3, -3]`` | ``[3, 3]`` |
 
-An analytical Jacobian is registered for both problems. Hessians are not
-registered. In `VU1`, the catalog metadata classifies ``f_1`` as not strictly
+Analytical Jacobians and objective Hessians are registered for both problems.
+In `VU1`, the objective Hessians are
+
+```math
+\nabla^2 f_1(x) = -\frac{2}{D^2} I + \frac{8}{D^3} x x^\top,
+\qquad D = x_1^2+x_2^2+1,
+\qquad \nabla^2 f_2(x) = \operatorname{diag}(2, 6);
+```
+
+in `VU2`, they are the constant matrices ``\nabla^2 f_1 = 0`` and
+``\nabla^2 f_2 = \operatorname{diag}(2, 0)``. In `VU1`, the catalog metadata classifies ``f_1`` as not strictly
 convex (`:not_strictly_convex`) and ``f_2`` as strictly convex
 (`:strictly_convex`). In `VU2`, it classifies both objectives as not strictly
 convex.
@@ -69,8 +78,10 @@ julia> values = eval_f(prob, x);
 
 julia> J = eval_jacobian(prob, x);
 
-julia> (length(values), size(J))
-(2, (2, 2))
+julia> H = eval_hessian(prob, x);
+
+julia> (length(values), size(J), length(H), size(H[1]))
+(2, (2, 2), 2, (2, 2))
 ```
 
 ## Constructor reference

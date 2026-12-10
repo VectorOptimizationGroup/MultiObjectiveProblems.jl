@@ -25,6 +25,8 @@ and releases follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   includes it.
 - Analytical objective Hessians for `SP1`; `filter_problems(has_hessian = true)`
   includes it.
+- Analytical objective Hessians for `VU1` and `VU2`;
+  `filter_problems(has_hessian = true)` includes them.
 
 ### Fixed
 

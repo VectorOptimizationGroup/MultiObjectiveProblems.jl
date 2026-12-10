@@ -9,7 +9,8 @@
 #
 # Special points (not singular): the lower vertex, nearest to the poles, where
 # every |H_ii| of f2 is largest; one ulp inside it; the upper vertex, where the
-# smallest eigenvalue of the f2 Hessian (4/27) is attained.
+# smallest eigenvalue of the f2 Hessian (4/27) is attained; a mixed vertex,
+# whose diagonal entries have different scales.
 Family(
     name = "SD",
     problems = [

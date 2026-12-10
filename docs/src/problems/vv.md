@@ -39,8 +39,10 @@ reproduced by Huband et al.
 | `MOP7` | 2 | 3 | ``[-400, -400]`` | ``[400, 400]`` | ``f_1``, ``f_2``, ``f_3`` |
 
 The last column reports the catalog metadata; every objective not listed there
-is classified as `:not_strictly_convex`. An analytical Jacobian is registered
-for all five problems, and objective Hessians are not registered.
+is classified as `:not_strictly_convex`. Analytical Jacobians and objective
+Hessians are registered for all five problems. The bounds keep ``f_2`` of
+`MOP6`, and its derivatives, away from the pole at ``x_2 = -0.1``, where
+``g(x) = 0``.
 
 !!! note "Minimization convention for MOP3"
     Poloni et al. and Van Veldhuizen state `MOP3` as maximizing
@@ -166,8 +168,10 @@ julia> values = eval_f(prob, x);
 
 julia> J = eval_jacobian(prob, x);
 
-julia> (length(values), size(J))
-(3, (3, 2))
+julia> H = eval_hessian(prob, x);
+
+julia> (length(values), size(J), length(H), size(H[1]))
+(3, (3, 2), 3, (2, 2))
 ```
 
 ## Constructor reference

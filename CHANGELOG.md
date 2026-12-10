@@ -49,6 +49,8 @@ and releases follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   `filter_problems(has_hessian = true)` includes them.
 - Analytical objective Hessians for `SLCDT1` and `SLCDT2`;
   `filter_problems(has_hessian = true)` includes them.
+- Analytical objective Hessians for `MOP2`, `MOP3`, `MOP5`, `MOP6` and `MOP7`;
+  `filter_problems(has_hessian = true)` includes them.
 
 ### Fixed
 

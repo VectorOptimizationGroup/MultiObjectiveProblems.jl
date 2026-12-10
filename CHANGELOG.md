@@ -45,6 +45,8 @@ and releases follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   `filter_problems(has_hessian = true)` includes them.
 - Analytical objective Hessians for `MMR1`, `MMR2`, `MMR3` and `MMR4`;
   `filter_problems(has_hessian = true)` includes them.
+- Analytical objective Hessians for `SK1` and `SK2`;
+  `filter_problems(has_hessian = true)` includes them.
 
 ### Fixed
 

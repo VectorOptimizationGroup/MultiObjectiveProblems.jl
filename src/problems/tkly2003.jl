@@ -4,9 +4,7 @@
 Construct the fixed four-variable, two-objective `TKLY1` problem.
 
 The first variable is bounded in `[0.1, 1]` and the remaining ones in
-`[0, 1]`. An analytical Jacobian and objective Hessians are registered. `f2`
-divides by `x1`, which the box keeps at least `0.1`; no guard is placed at
-`x1 = 0`, outside the box.
+`[0, 1]`. An analytical Jacobian and objective Hessians are registered.
 """
 function TKLY1()
     meta = META["TKLY1"]

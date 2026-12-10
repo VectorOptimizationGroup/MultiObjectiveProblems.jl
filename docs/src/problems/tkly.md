@@ -15,8 +15,9 @@ shown below.
 | `TKLY1` | 4 | 2 | ``[0.1, 0, 0, 0]`` | ``[1, 1, 1, 1]`` |
 
 
-An analytical Jacobian is registered. Hessians are not registered. The
-catalog metadata classifies both objectives as not strictly convex
+An analytical Jacobian and objective Hessians are registered; the Hessian of
+``f_1`` is zero. The lower bound ``x_1 \ge 0.1`` keeps ``f_2`` and its
+derivatives away from the pole at ``x_1 = 0``. The catalog metadata classifies both objectives as not strictly convex
 (`:not_strictly_convex`).
 
 ## Mathematical formulation
@@ -60,8 +61,10 @@ julia> values = eval_f(prob, x);
 
 julia> J = eval_jacobian(prob, x);
 
-julia> (length(values), size(J))
-(2, (2, 4))
+julia> H = eval_hessian(prob, x);
+
+julia> (length(values), size(J), length(H), size(H[2]))
+(2, (2, 4), 2, (4, 4))
 ```
 
 ## Constructor reference

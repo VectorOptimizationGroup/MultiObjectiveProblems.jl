@@ -16,7 +16,7 @@
 # Special points (not singular): Lov2 on the face x1 = -0.75, nearest to the
 # pole (largest |H11| at x2 = 0.75), one ulp inside it, and two points of the
 # curve H11 = 0, 1 + x2 = (x1 + 1)^3: (0, 0) and (0.1, 0.331); Lov4 on x1 = 0
-# and x2 = 0, where H12 = 0, and at the Gaussian centres (+-2, 0); Lov5 at both
+# and x2 = 0, where H12 = 0, and at or near the Gaussian centres (+-2, 0); Lov5 at both
 # Gaussian centres (0, 0.15, 0) and (0, -1.1, 0); Lov6 on the face x1 = 0.1,
 # nearest to x1 = 0, one ulp inside it, and at x1 = 0.425.
 Family(

@@ -19,7 +19,7 @@ by Zitzler, Deb, and Thiele [ZDT2000](@cite).
 
 ## Overview
 
-All constructors have two objectives, fixed dimensions, analytical Jacobians,
+All constructors have two objectives, fixed dimensions, analytical Jacobians
 and objective Hessians.
 
 | Problem | `nvar` | Registered bounds | Recommended working box | Strictly convex objectives |
@@ -37,8 +37,8 @@ imply containment of the Pareto set.
 
 The second objective of `Lov2`, its gradient, and its Hessian have a pole at
 ``x_1=-1``, outside the recommended box. In `Lov6`, the lower bound of
-``x_1`` keeps the feasible set away from ``x_1=0``, where ``\sqrt{x_1}`` has no
-derivatives. Neither point lies in the working box, and the Jacobians and
+``x_1`` keeps the feasible set away from ``x_1=0``, where ``\sqrt{x_1}`` is not
+differentiable. Neither set meets the working box, and the Jacobians and
 Hessians apply no guard there.
 
 ## Mathematical formulations

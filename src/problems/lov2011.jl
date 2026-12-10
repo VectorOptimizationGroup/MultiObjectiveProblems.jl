@@ -411,7 +411,7 @@ Create the sixth Lovison problem with six variables and two objectives.
 The first variable is bounded by `[0.1, 0.425]`; the remaining variables are
 bounded by `[-0.16, 0.16]`; the lower bound of the first variable keeps the
 feasible set away from `x[1] == 0`, where the square root in the second
-objective has no derivatives. An analytical Jacobian and objective Hessians are
+objective is not differentiable. An analytical Jacobian and objective Hessians are
 registered. The catalog metadata classifies both objectives as not strictly
 convex.
 """
@@ -448,7 +448,7 @@ function Lov6()
         return H
     end
 
-    # The square root has no derivatives at x1 = 0, outside the box
+    # The square root is not differentiable at x1 = 0, outside the box
     # (x1 >= 0.1); no guard, as for the Jacobian.
     d2f2_dx2 = function (H::AbstractMatrix{T}, x::AbstractVector{T}) where {T <: AbstractFloat}
         ω = T(10) * π

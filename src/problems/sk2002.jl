@@ -7,7 +7,7 @@ Socha and Kisiel-Dorohinicki formulate the problem as a maximization; this
 constructor minimizes the negated objectives, using the corrected second
 objective cataloged by Huband et al. The problem has no explicit variable
 bounds; `[-100, 100]` is the box recommended by the package developers, not a
-bound of the problem. An analytical Jacobian is registered; objective Hessians are not
+bound of the problem. An analytical Jacobian and objective Hessians are
 registered.
 """
 function SK1()
@@ -33,10 +33,21 @@ function SK1()
         return grad
     end
 
+    d2f1_dx2 = function (H::AbstractMatrix{T}, x::AbstractVector{T}) where {T <: AbstractFloat}
+        H[1, 1] = T(12) * x[1]^2 + T(18) * x[1] - T(20)
+        return H
+    end
+
+    d2f2_dx2 = function (H::AbstractMatrix{T}, x::AbstractVector{T}) where {T <: AbstractFloat}
+        H[1, 1] = T(6) * x[1]^2 - T(12) * x[1] - T(20)
+        return H
+    end
+
     return MultiObjectiveProblem(
         n, m, (f1, f2);
         name = meta.name,
         jacobian = (df1_dx, df2_dx),
+        hessian = (d2f1_dx2, d2f2_dx2),
     )
 end
 
@@ -48,8 +59,8 @@ Construct the fixed four-variable, two-objective `SK2` problem.
 Socha and Kisiel-Dorohinicki formulate the problem as a maximization; this
 constructor minimizes the negated objectives. The problem has no explicit
 variable bounds; `[-10, 10]^4` is the box recommended by the package
-developers, not a bound of the problem. An analytical Jacobian is registered; objective Hessians
-are not registered.
+developers, not a bound of the problem. An analytical Jacobian and objective
+Hessians are registered.
 """
 function SK2()
     meta = META["SK2"]
@@ -86,9 +97,41 @@ function SK2()
         return grad
     end
 
+    d2f1_dx2 = function (H::AbstractMatrix{T}, x::AbstractVector{T}) where {T <: AbstractFloat}
+        fill!(H, zero(T))
+        for i in 1:4
+            H[i, i] = T(2)
+        end
+        return H
+    end
+
+    # With N = sum(sin(x_k)), D = 1 + |x|^2/100 >= 1 and common = N/50:
+    # H[i,j] = delta_ij * (sin(x_i)/D + common/D^2)
+    #        + (x_j*cos(x_i) + x_i*cos(x_j))/(50*D^2) - common*x_i*x_j/(25*D^3).
+    d2f2_dx2 = function (H::AbstractMatrix{T}, x::AbstractVector{T}) where {T <: AbstractFloat}
+        denom = one(T) + (x[1]^2 + x[2]^2 + x[3]^2 + x[4]^2) / T(100)
+        numer = sin(x[1]) + sin(x[2]) + sin(x[3]) + sin(x[4])
+        common = numer / T(50)
+        denom2 = denom^2
+        denom3 = denom^3
+        for i in 1:4
+            for j in i:4
+                hij = (x[j] * cos(x[i]) + x[i] * cos(x[j])) / (T(50) * denom2) -
+                      common * x[i] * x[j] / (T(25) * denom3)
+                if i == j
+                    hij += sin(x[i]) / denom + common / denom2
+                end
+                H[i, j] = hij
+                H[j, i] = hij
+            end
+        end
+        return H
+    end
+
     return MultiObjectiveProblem(
         n, m, (f1, f2);
         name = meta.name,
         jacobian = (df1_dx, df2_dx),
+        hessian = (d2f1_dx2, d2f2_dx2),
     )
 end

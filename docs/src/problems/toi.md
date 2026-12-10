@@ -39,8 +39,9 @@ of [Mita2019](@cite), namely `nvar = 3` for `Toi8` and `nvar = 4` for the other 
 | `Toi9` | Coupled | `nvar >= 2`, with `nobj = nvar` | 4 | 4 | -1 | 1 |
 | `Toi10` | Coupled | `nvar >= 2`, with `nobj = nvar - 1` | 4 | 3 | -2 | 2 |
 
-Analytical Jacobians are registered for all four constructors. Hessians are not
-registered. The catalog metadata classifies every objective in each default
+Analytical Jacobians and objective Hessians are registered for all four
+constructors. The objective Hessians of `Toi4`, `Toi8`, and `Toi9` are
+constant. The catalog metadata classifies every objective in each default
 instance as not strictly convex (`:not_strictly_convex`).
 
 ## Mathematical formulations
@@ -56,6 +57,14 @@ f_2(x) &= 0.5\left[(x_1-x_2)^2+(x_3-x_4)^2\right]+1.
 \end{aligned}
 ```
 
+The registered objective Hessians are
+
+```math
+\nabla^2 f_1(x)=\begin{bmatrix}2&0&0&0\\0&2&0&0\\0&0&0&0\\0&0&0&0\end{bmatrix},
+\qquad
+\nabla^2 f_2(x)=\begin{bmatrix}1&-1&0&0\\-1&1&0&0\\0&0&1&-1\\0&0&-1&1\end{bmatrix}.
+```
+
 ### Toi8 — TRIDIA
 
 For ``n\geq2``, let ``F:\mathbb{R}^n\to\mathbb{R}^n`` be defined by
@@ -66,6 +75,16 @@ For ``n\geq2``, let ``F:\mathbb{R}^n\to\mathbb{R}^n`` be defined by
 f_1(x) &= (2x_1-1)^2,\\
 f_i(x) &= i(2x_{i-1}-x_i)^2,\qquad i=2,\ldots,n.
 \end{aligned}
+```
+
+The registered objective Hessians are constant. The only nonzero entry of
+``\nabla^2 f_1`` is ``[\nabla^2 f_1]_{11}=8``; for ``i=2,\ldots,n``, the only
+nonzero entries of ``\nabla^2 f_i`` lie in rows and columns ``i-1`` and ``i``:
+
+```math
+\left[\nabla^2 f_i\right]_{i-1,i-1}=8i,\qquad
+\left[\nabla^2 f_i\right]_{i-1,i}=\left[\nabla^2 f_i\right]_{i,i-1}=-4i,\qquad
+\left[\nabla^2 f_i\right]_{ii}=2i.
 ```
 
 ### Toi9 — Shifted TRIDIA
@@ -84,6 +103,22 @@ f_n(x) &= n(2x_{n-1}-x_n)^2-(n-1)x_{n-1}^2.
 The middle range is empty when ``n=2``, in which case ``F=(f_1,f_2)`` with
 ``f_2`` given by the last expression.
 
+The registered objective Hessians are constant. The only nonzero entries of
+``\nabla^2 f_1`` are ``[\nabla^2 f_1]_{11}=8`` and ``[\nabla^2 f_1]_{22}=2``;
+for ``i=2,\ldots,n``, the only nonzero entries of ``\nabla^2 f_i`` lie in rows
+and columns ``i-1`` and ``i``:
+
+```math
+\begin{aligned}
+\left[\nabla^2 f_i\right]_{i-1,i-1}&=8i-2(i-1),&
+\left[\nabla^2 f_i\right]_{i-1,i}=\left[\nabla^2 f_i\right]_{i,i-1}&=-4i,&
+\left[\nabla^2 f_i\right]_{ii}&=4i,&& i=2,\ldots,n-1,\\
+\left[\nabla^2 f_n\right]_{n-1,n-1}&=8n-2(n-1),&
+\left[\nabla^2 f_n\right]_{n-1,n}=\left[\nabla^2 f_n\right]_{n,n-1}&=-4n,&
+\left[\nabla^2 f_n\right]_{nn}&=2n.&&
+\end{aligned}
+```
+
 ### Toi10 — Rosenbrock
 
 For ``n\geq2``, let ``F:\mathbb{R}^n\to\mathbb{R}^{n-1}`` be defined by
@@ -92,6 +127,15 @@ For ``n\geq2``, let ``F:\mathbb{R}^n\to\mathbb{R}^{n-1}`` be defined by
 ```math
 f_i(x)=100\left(x_{i+1}-x_i^2\right)^2+\left(x_{i+1}-1\right)^2,
 \qquad i=1,\ldots,n-1.
+```
+
+With ``d_i=x_{i+1}-x_i^2``, the only nonzero entries of the registered objective
+Hessian ``\nabla^2 f_i`` lie in rows and columns ``i`` and ``i+1``:
+
+```math
+\left[\nabla^2 f_i\right]_{ii}=800x_i^2-400d_i,\qquad
+\left[\nabla^2 f_i\right]_{i,i+1}=\left[\nabla^2 f_i\right]_{i+1,i}=-400x_i,\qquad
+\left[\nabla^2 f_i\right]_{i+1,i+1}=202.
 ```
 
 ## Usage
@@ -115,8 +159,10 @@ julia> values = eval_f(prob, x);
 
 julia> J = eval_jacobian(prob, x);
 
-julia> (length(values), size(J))
-(4, (4, 4))
+julia> H = eval_hessian(prob, x);
+
+julia> (length(values), size(J), length(H), size(H[1]))
+(4, (4, 4), 4, (4, 4))
 ```
 
 ## Constructor reference

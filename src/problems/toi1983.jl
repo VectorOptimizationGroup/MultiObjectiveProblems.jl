@@ -8,8 +8,8 @@
 
 Construct the fixed four-variable, two-objective `Toi4` problem.
 
-The variables are bounded in `[-2, 5]^4`. An analytical Jacobian is registered;
-objective Hessians are not registered.
+The variables are bounded in `[-2, 5]^4`. An analytical Jacobian and objective
+Hessians are registered.
 """
 function Toi4()
     meta = META["Toi4"]
@@ -42,11 +42,34 @@ function Toi4()
         return grad
     end
 
+    # Constant Hessians: diag(2, 2, 0, 0) and, from 0.5 * 2 = 1, two 2x2
+    # blocks [1 -1; -1 1] on (x1, x2) and (x3, x4).
+    d2f1_dx2 = function (H::AbstractMatrix{T}, x::AbstractVector{T}) where {T <: AbstractFloat}
+        fill!(H, zero(T))
+        H[1, 1] = T(2)
+        H[2, 2] = T(2)
+        return H
+    end
+
+    d2f2_dx2 = function (H::AbstractMatrix{T}, x::AbstractVector{T}) where {T <: AbstractFloat}
+        fill!(H, zero(T))
+        H[1, 1] = one(T)
+        H[1, 2] = -one(T)
+        H[2, 1] = -one(T)
+        H[2, 2] = one(T)
+        H[3, 3] = one(T)
+        H[3, 4] = -one(T)
+        H[4, 3] = -one(T)
+        H[4, 4] = one(T)
+        return H
+    end
+
     return MultiObjectiveProblem(
         n, m, (f1, f2);
         name = meta.name,
         bounds = (fill(-2.0, n), fill(5.0, n)),
         jacobian = (df1_dx, df2_dx),
+        hessian = (d2f1_dx2, d2f2_dx2),
     )
 end
 
@@ -56,7 +79,7 @@ end
 Construct the `Toi8` problem with `nobj = nvar`.
 
 Requires `nvar >= 2`. Each variable is bounded in `[-1, 1]`.
-An analytical Jacobian is registered; objective Hessians are not registered.
+An analytical Jacobian and objective Hessians are registered.
 """
 function Toi8(; nvar::Int = 3)
     nvar >= 2 || throw(ArgumentError("nvar must be at least 2 for Toi8"))
@@ -101,11 +124,37 @@ function Toi8(; nvar::Int = 3)
         end
     end
 
+    # Constant Hessians: f_1 has 8 at (1, 1); f_i, i >= 2, has the 2x2 block
+    # i * [8 -4; -4 2] on (x[i-1], x[i]).
+    hess_rows = Vector{Function}(undef, m)
+    for idx in 1:m
+        hess_rows[idx] = let idx = idx
+            if idx == 1
+                function (H::AbstractMatrix{T}, x::AbstractVector{T}) where {T <: AbstractFloat}
+                    fill!(H, zero(T))
+                    H[1, 1] = T(8)
+                    return H
+                end
+            else
+                function (H::AbstractMatrix{T}, x::AbstractVector{T}) where {T <: AbstractFloat}
+                    fill!(H, zero(T))
+                    off = -T(4) * T(idx)
+                    H[idx - 1, idx - 1] = T(8) * T(idx)
+                    H[idx - 1, idx] = off
+                    H[idx, idx - 1] = off
+                    H[idx, idx] = T(2) * T(idx)
+                    return H
+                end
+            end
+        end
+    end
+
     return MultiObjectiveProblem(
         n, m, f_list;
         name = meta.name,
         bounds = (fill(-1.0, n), fill(1.0, n)),
         jacobian = jac_rows,
+        hessian = hess_rows,
     )
 end
 
@@ -115,7 +164,7 @@ end
 Construct the `Toi9` problem with `nobj = nvar`.
 
 Requires `nvar >= 2`. Each variable is bounded in `[-1, 1]`.
-An analytical Jacobian is registered; objective Hessians are not registered.
+An analytical Jacobian and objective Hessians are registered.
 """
 function Toi9(; nvar::Int = 4)
     nvar >= 2 || throw(ArgumentError("nvar must be at least 2 for Toi9"))
@@ -175,11 +224,49 @@ function Toi9(; nvar::Int = 4)
         end
     end
 
+    # Constant Hessians, with the three branches of `f_list`: f_1 is diag(8, 2)
+    # on (x1, x2); f_i (1 < i < n) has the block [8i - 2(i-1) -4i; -4i 4i] and
+    # f_n the block [8n - 2(n-1) -4n; -4n 2n] on (x[i-1], x[i]).
+    hess_rows = Vector{Function}(undef, m)
+    for idx in 1:m
+        hess_rows[idx] = let idx = idx
+            if idx == 1
+                function (H::AbstractMatrix{T}, x::AbstractVector{T}) where {T <: AbstractFloat}
+                    fill!(H, zero(T))
+                    H[1, 1] = T(8)
+                    H[2, 2] = T(2)
+                    return H
+                end
+            elseif idx < n
+                function (H::AbstractMatrix{T}, x::AbstractVector{T}) where {T <: AbstractFloat}
+                    fill!(H, zero(T))
+                    off = -T(4) * T(idx)
+                    H[idx - 1, idx - 1] = T(8) * T(idx) - T(2) * T(idx - 1)
+                    H[idx - 1, idx] = off
+                    H[idx, idx - 1] = off
+                    H[idx, idx] = T(4) * T(idx)
+                    return H
+                end
+            else
+                function (H::AbstractMatrix{T}, x::AbstractVector{T}) where {T <: AbstractFloat}
+                    fill!(H, zero(T))
+                    off = -T(4) * T(n)
+                    H[n - 1, n - 1] = T(8) * T(n) - T(2) * T(n - 1)
+                    H[n - 1, n] = off
+                    H[n, n - 1] = off
+                    H[n, n] = T(2) * T(n)
+                    return H
+                end
+            end
+        end
+    end
+
     return MultiObjectiveProblem(
         n, m, f_list;
         name = meta.name,
         bounds = (fill(-1.0, n), fill(1.0, n)),
         jacobian = jac_rows,
+        hessian = hess_rows,
     )
 end
 
@@ -189,7 +276,7 @@ end
 Construct the `Toi10` problem with `nobj = nvar - 1`.
 
 Requires `nvar >= 2`. Each variable is bounded in `[-2, 2]`.
-An analytical Jacobian is registered; objective Hessians are not registered.
+An analytical Jacobian and objective Hessians are registered.
 """
 function Toi10(; nvar::Int = 4)
     nvar >= 2 || throw(ArgumentError("nvar must be at least 2 for Toi10"))
@@ -221,10 +308,29 @@ function Toi10(; nvar::Int = 4)
         end
     end
 
+    # f_i depends on (x[i], x[i+1]) only: with d = x[i+1] - x[i]^2, the block is
+    # [800 x[i]^2 - 400 d  -400 x[i]; -400 x[i]  202].
+    hess_rows = Vector{Function}(undef, m)
+    for idx in 1:m
+        hess_rows[idx] = let idx = idx
+            function (H::AbstractMatrix{T}, x::AbstractVector{T}) where {T <: AbstractFloat}
+                fill!(H, zero(T))
+                diff = x[idx + 1] - x[idx]^2
+                off = -T(400) * x[idx]
+                H[idx, idx] = T(800) * x[idx]^2 - T(400) * diff
+                H[idx, idx + 1] = off
+                H[idx + 1, idx] = off
+                H[idx + 1, idx + 1] = T(200) + T(2)
+                return H
+            end
+        end
+    end
+
     return MultiObjectiveProblem(
         n, m, f_rows;
         name = meta.name,
         bounds = (fill(-2.0, n), fill(2.0, n)),
         jacobian = jac_rows,
+        hessian = hess_rows,
     )
 end

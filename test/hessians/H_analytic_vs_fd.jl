@@ -4,12 +4,21 @@ using FiniteDiff
 using MultiObjectiveProblems
 using .TestUtils
 
-# A 3ⁿ grid at the quartiles of the box from `recommended_bounds` when n ≤ 2;
+# Fractions of the box at which the grid is placed: 1/(3+φ), 1 - 1/√3 and e - 2.
+# They are irrational, and each lies at least 0.028/d from every fraction k/d
+# with d ≤ 20. Quartiles and the centre are avoided on purpose: special points
+# fall there (zeros of sin and cos over a period-sized box; x = 0 on symmetric
+# boxes and |x| = 1 on [-2, 2], where x² = x⁴ = |x|), and a wrong Hessian term
+# that vanishes there at every grid point passes. No two levels sum to 1, so
+# x₁ + x₂ = 0 never occurs on a symmetric box.
+const GRID_LEVELS = (1 / (3 + Base.MathConstants.golden), 1 - 1 / sqrt(3), ℯ - 2)
+
+# A 3ⁿ grid at `GRID_LEVELS` of the box from `recommended_bounds` when n ≤ 2;
 # one sampled point otherwise.
 function grid_points(prob::MultiObjectiveProblem)
     prob.nvar <= 2 || return [TestUtils.sample_x(prob)]
     l, u = recommended_bounds(prob)
-    levels = [[Float64(l[i]) + t * (Float64(u[i]) - Float64(l[i])) for t in (0.25, 0.5, 0.75)]
+    levels = [[Float64(l[i]) + t * (Float64(u[i]) - Float64(l[i])) for t in GRID_LEVELS]
               for i in 1:prob.nvar]
     return [collect(p) for p in Iterators.product(levels...)]
 end

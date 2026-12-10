@@ -6,7 +6,7 @@
 #
 # Special points (not singular), where sin or cos of a or b vanishes (x1, x2
 # in {0, 1}; several Hessian entries are zero there), combined with x3 in
-# {0, 0.5, 1}, plus x1 = x2 = 0.5 (a = b = pi/4, all entries of equal size).
+# {0, 0.5, 1}, plus x1 = x2 = 0.5 (a = b = pi/4: sin and cos equal).
 _ltdz_special(inst) = begin
     pts = Vector{Float64}[]
     for x1 in (0.0, 0.5, 1.0), x2 in (0.0, 0.5, 1.0), x3 in (0.0, 0.5, 1.0)

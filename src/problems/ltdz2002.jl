@@ -2,8 +2,8 @@
     LTDZ1()
 
 Construct the fixed-dimension `LTDZ1` benchmark with three variables and three
-objectives. Each variable is bounded by `[0, 1]`. An analytical Jacobian and objective
-Hessians are registered.
+objectives. Each variable is bounded by `[0, 1]`. An analytical Jacobian and
+objective Hessians are registered.
 
 The constructor uses the third objective given for `LTDZ1` in Table XVI of
 Huband et al. (2006), rather than a literal transcription of Equation (8) in

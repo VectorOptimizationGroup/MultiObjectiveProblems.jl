@@ -61,6 +61,8 @@ and releases follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   includes it.
 - Analytical objective Hessians for `SD`; `filter_problems(has_hessian = true)`
   includes it.
+- Analytical objective Hessians for `Lov1`, `Lov2`, `Lov3`, `Lov4`, `Lov5` and
+  `Lov6`; `filter_problems(has_hessian = true)` includes them.
 
 ### Fixed
 

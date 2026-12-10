@@ -19,8 +19,8 @@ by Zitzler, Deb, and Thiele [ZDT2000](@cite).
 
 ## Overview
 
-All constructors have two objectives, fixed dimensions, and analytical
-Jacobians. Objective Hessians are not registered.
+All constructors have two objectives, fixed dimensions, analytical Jacobians,
+and objective Hessians.
 
 | Problem | `nvar` | Registered bounds | Recommended working box | Strictly convex objectives |
 |:---|---:|:---|:---|:---|
@@ -34,6 +34,12 @@ Jacobians. Objective Hessians are not registered.
 For `Lov1` through `Lov5`, the returned boxes are recommendations of the
 package developers, not constraints in the problem definitions. They do not
 imply containment of the Pareto set.
+
+The second objective of `Lov2`, its gradient, and its Hessian have a pole at
+``x_1=-1``, outside the recommended box. In `Lov6`, the lower bound of
+``x_1`` keeps the feasible set away from ``x_1=0``, where ``\sqrt{x_1}`` has no
+derivatives. Neither point lies in the working box, and the Jacobians and
+Hessians apply no guard there.
 
 ## Mathematical formulations
 
@@ -207,8 +213,10 @@ julia> values = eval_f(prob, x);
 
 julia> J = eval_jacobian(prob, x);
 
-julia> (length(values), size(J))
-(2, (2, 3))
+julia> H = eval_hessian(prob, x);
+
+julia> (length(values), size(J), length(H), size(H[1]))
+(2, (2, 3), 2, (3, 3))
 ```
 
 ## Constructor reference

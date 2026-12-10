@@ -17,8 +17,8 @@ shown below.
 
 An analytical Jacobian and objective Hessians are registered; the Hessian of
 ``f_1`` is zero. The lower bound ``x_1 \ge 0.1`` keeps ``f_2`` and its
-derivatives away from the pole at ``x_1 = 0``. The catalog metadata classifies both objectives as not strictly convex
-(`:not_strictly_convex`).
+derivatives away from the pole at ``x_1 = 0``. The catalog metadata
+classifies both objectives as not strictly convex (`:not_strictly_convex`).
 
 ## Mathematical formulation
 

@@ -19,7 +19,7 @@ experiments, the authors sampled starting points from ``[-2,2]^n`` and used the
 same interval as box constraints. The `FDS` constructor follows this experimental
 specification.
 
-An analytical Jacobian is registered. Hessians are not registered. The
+An analytical Jacobian and objective Hessians are registered. The
 catalog metadata classifies all three objectives as strictly convex
 (`:strictly_convex`).
 
@@ -39,6 +39,20 @@ f_3(x) &= \frac{1}{n(n+1)}\sum_{i=1}^{n}
           i(n-i+1)\exp(-x_i).
 \end{aligned}
 ```
+
+The registered objective Hessians are
+
+```math
+\begin{aligned}
+\nabla^2 f_1(x) &= \operatorname{diag}\left(\frac{12\,i(x_i-i)^2}{n^2}\right)_{i=1}^{n},\\
+\nabla^2 f_2(x) &= \frac{1}{n^2}\exp\left(\frac{1}{n}\sum_{i=1}^{n}x_i\right)
+                   \mathbf{1}\mathbf{1}^{\top} + 2I_n,\\
+\nabla^2 f_3(x) &= \operatorname{diag}\left(\frac{i(n-i+1)\exp(-x_i)}{n(n+1)}\right)_{i=1}^{n},
+\end{aligned}
+```
+
+where ``\mathbf{1}\in\mathbb{R}^n`` is the vector of ones and ``I_n`` is the
+``n\times n`` identity matrix.
 
 ## Usage
 
@@ -61,8 +75,10 @@ julia> values = eval_f(prob, x);
 
 julia> J = eval_jacobian(prob, x);
 
-julia> (length(values), size(J))
-(3, (3, 5))
+julia> H = eval_hessian(prob, x);
+
+julia> (length(values), size(J), length(H), size(H[1]))
+(3, (3, 5), 3, (5, 5))
 ```
 
 ## Constructor reference

@@ -53,6 +53,8 @@ and releases follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   `filter_problems(has_hessian = true)` includes them.
 - Analytical objective Hessians for `Toi4`, `Toi8`, `Toi9` and `Toi10`;
   `filter_problems(has_hessian = true)` includes them.
+- Analytical objective Hessians for `FDS`; `filter_problems(has_hessian = true)`
+  includes it.
 
 ### Fixed
 

@@ -3,5 +3,6 @@ Lov1_meta = ProblemMeta(
     name = "Lov1",
     has_bounds = false,
     has_jacobian = true,
+    has_hessian = true,
     strict_convexity = [:strictly_convex, :strictly_convex],
 )

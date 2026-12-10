@@ -15,9 +15,10 @@ Both constructors have three objectives and componentwise variable bounds of
 | `MHHM1` | 1 | 3 | 0.0 | 1.0 |
 | `MHHM2` | 2 | 3 | 0.0 | 1.0 |
 
-Analytical Jacobians are registered for both constructors. Hessians are not
-registered. The catalog metadata classifies every objective in `MHHM1` and
-`MHHM2` as strictly convex (`:strictly_convex`).
+Analytical Jacobians and objective Hessians are registered for both
+constructors. Every objective Hessian is constant: ``2`` in `MHHM1` and the
+matrix ``2I`` in `MHHM2`. The catalog metadata classifies every objective in
+`MHHM1` and `MHHM2` as strictly convex (`:strictly_convex`).
 
 ## Mathematical formulations
 
@@ -68,8 +69,10 @@ julia> values = eval_f(prob, x);
 
 julia> J = eval_jacobian(prob, x);
 
-julia> (length(values), size(J))
-(3, (3, 2))
+julia> H = eval_hessian(prob, x);
+
+julia> (length(values), size(J), length(H), size(H[1]))
+(3, (3, 2), 3, (2, 2))
 ```
 
 ## Constructor reference

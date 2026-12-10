@@ -28,8 +28,8 @@ Its componentwise bounds are shown below.
 |:---|---:|---:|---:|---:|
 | `LTDZ1` | 3 | 3 | 0.0 | 1.0 |
 
-An analytical Jacobian is registered. Hessians are not registered. The
-catalog metadata classifies all three objectives as not strictly convex
+An analytical Jacobian and objective Hessians are registered. The catalog
+metadata classifies all three objectives as not strictly convex
 (`:not_strictly_convex`).
 
 ## Mathematical formulation
@@ -75,10 +75,12 @@ julia> huband_maximization_values = -values;
 
 julia> J = eval_jacobian(prob, x);
 
+julia> H = eval_hessian(prob, x);
+
 julia> same_prob = LTDZ();
 
-julia> (length(values), size(J), length(huband_maximization_values))
-(3, (3, 3), 3)
+julia> (length(values), size(J), length(H), size(H[3]), length(huband_maximization_values))
+(3, (3, 3), 3, (3, 3), 3)
 ```
 
 ## Constructor reference

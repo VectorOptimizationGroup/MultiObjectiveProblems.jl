@@ -29,6 +29,8 @@ and releases follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   `filter_problems(has_hessian = true)` includes them.
 - Analytical objective Hessians for `MHHM1` and `MHHM2`;
   `filter_problems(has_hessian = true)` includes them.
+- Analytical objective Hessians for `LTDZ1`; `filter_problems(has_hessian = true)`
+  includes it.
 
 ### Fixed
 

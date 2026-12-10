@@ -16,9 +16,12 @@ are shown below.
 | `MMR3` | 3 | 2 | 2 | `[-1.0, -1.0]` | `[1.0, 1.0]` |
 | `MMR4` | 4 | 3 | 2 | `[0.0, 0.0, 0.0]` | `[4.0, 4.0, 4.0]` |
 
-Analytical Jacobians are registered for all four constructors. Hessians are
-not registered. The catalog metadata classifies every objective in `MMR1`
-through `MMR4` as not strictly convex (`:not_strictly_convex`).
+Analytical Jacobians and objective Hessians are registered for all four
+constructors. The bounds keep `f_2` of `MMR1` and `MMR2` and `f_1` of `MMR4`,
+and their derivatives, away from the poles at ``x_1 = 0``, ``x_2 = -0.1`` and
+``2x_1 + x_2 + 2x_3 = -1``, respectively. The catalog metadata classifies
+every objective in `MMR1` through `MMR4` as not strictly convex
+(`:not_strictly_convex`).
 
 ## Mathematical formulations
 
@@ -112,8 +115,10 @@ julia> values = eval_f(prob, x);
 
 julia> J = eval_jacobian(prob, x);
 
-julia> (length(values), size(J))
-(2, (2, 2))
+julia> H = eval_hessian(prob, x);
+
+julia> (length(values), size(J), length(H), size(H[1]))
+(2, (2, 2), 2, (2, 2))
 ```
 
 ## Constructor reference

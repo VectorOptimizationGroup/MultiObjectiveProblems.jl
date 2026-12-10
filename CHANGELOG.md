@@ -43,6 +43,8 @@ and releases follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   includes it.
 - Analytical objective Hessians for `MLF1` and `MLF2`;
   `filter_problems(has_hessian = true)` includes them.
+- Analytical objective Hessians for `MMR1`, `MMR2`, `MMR3` and `MMR4`;
+  `filter_problems(has_hessian = true)` includes them.
 
 ### Fixed
 

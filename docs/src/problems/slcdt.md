@@ -18,8 +18,10 @@ The two rows for `SLCDT1` reproduce the two settings used in the source, which
 pairs ``\lambda=0`` with the domain ``[-0.5,0.5]^2`` and ``\lambda=0.85`` with
 ``[-1.5,1.5]^2``.
 
-Analytical Jacobians are registered for both constructors. Hessians are not
-registered. The catalog metadata classifies every objective of `SLCDT1` and
+Analytical Jacobians and objective Hessians are registered for both
+constructors, for every value of `λ`; all objectives are smooth on the whole
+space. The two objective Hessians of `SLCDT1` coincide, since `f_1` and `f_2`
+differ by a linear term, and those of `SLCDT2` are diagonal. The catalog metadata classifies every objective of `SLCDT1` and
 `SLCDT2` as not strictly convex (`:not_strictly_convex`).
 
 ## Mathematical formulations
@@ -82,6 +84,8 @@ julia> values1 = eval_f(prob1, x1);
 
 julia> J1 = eval_jacobian(prob1, x1);
 
+julia> H1 = eval_hessian(prob1, x1);
+
 julia> prob1b = SLCDT1(lambda = 0.0);
 
 julia> prob2 = SLCDT2();
@@ -96,8 +100,8 @@ julia> values2 = eval_f(prob2, x2);
 
 julia> J2 = eval_jacobian(prob2, x2);
 
-julia> (length(values1), size(J1), length(values2), size(J2))
-(2, (2, 2), 3, (3, 10))
+julia> (length(values1), size(J1), length(H1), size(H1[1]), length(values2), size(J2))
+(2, (2, 2), 2, (2, 2), 3, (3, 10))
 ```
 
 ## Constructor reference

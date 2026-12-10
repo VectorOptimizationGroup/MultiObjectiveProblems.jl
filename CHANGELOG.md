@@ -55,6 +55,8 @@ and releases follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   `filter_problems(has_hessian = true)` includes them.
 - Analytical objective Hessians for `FDS`; `filter_problems(has_hessian = true)`
   includes it.
+- Analytical objective Hessians for `ZLT1`; `filter_problems(has_hessian = true)`
+  includes it.
 
 ### Fixed
 

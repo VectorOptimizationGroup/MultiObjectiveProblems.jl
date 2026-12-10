@@ -22,7 +22,7 @@ constructor retains the componentwise domain given in both sources.
 |:---|:---|:---|---:|---:|---:|---:|
 | `ZLT1` | Independent | `nobj >= 2`, `nvar >= nobj` | 100 | 2 | -1000 | 1000 |
 
-`ZLT1` has an analytical Jacobian registered; objective Hessians are not registered. The catalog
+`ZLT1` has an analytical Jacobian and objective Hessians registered. The catalog
 metadata classifies every objective of the default instance as strictly convex (`:strictly_convex`).
 
 !!! note "Dimensions used by the sources"
@@ -45,6 +45,15 @@ Let
 f_j(x)=(x_j-1)^2+\sum_{\substack{i=1\\i\neq j}}^{n}x_i^2,
 \qquad j=1,\ldots,m.
 ```
+
+Every objective Hessian is constant,
+
+```math
+\nabla^2 f_j(x)=2I_n,
+\qquad j=1,\ldots,m,
+```
+
+where ``I_n`` is the ``n\times n`` identity matrix.
 
 ## Usage
 
@@ -70,8 +79,10 @@ julia> values = eval_f(prob, x);
 
 julia> J = eval_jacobian(prob, x);
 
-julia> (length(values), size(J))
-(3, (3, 100))
+julia> H = eval_hessian(prob, x);
+
+julia> (length(values), size(J), length(H), size(H[1]))
+(3, (3, 100), 3, (100, 100))
 ```
 
 ## Constructor reference

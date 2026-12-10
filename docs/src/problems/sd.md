@@ -17,7 +17,8 @@ The lower bounds keep the feasible set inside the positive orthant, away from
 the poles of ``f_2`` and of its derivatives at ``x_i = 0``.
 
 An analytical Jacobian and objective Hessians are registered. The catalog
-metadata classifies ``f_1`` as not strictly convex (`:not_strictly_convex`) and ``f_2`` as strictly convex (`:strictly_convex`).
+metadata classifies ``f_1`` as not strictly convex (`:not_strictly_convex`) and
+``f_2`` as strictly convex (`:strictly_convex`).
 
 ## Mathematical formulation
 

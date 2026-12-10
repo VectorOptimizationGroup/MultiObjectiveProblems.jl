@@ -12,7 +12,9 @@ flowshop scheduling” [IM1998](@cite).
 |:---|---:|---:|:---:|:---:|
 | `IM1` | 2 | 2 | ``[1.0,4.0]`` | ``[1.0,2.0]`` |
 
-An analytical Jacobian is registered. Hessians are not registered. The
+An analytical Jacobian and objective Hessians are registered. The lower bound
+``x_1 \ge 1`` keeps ``f_1`` and its derivatives away from the branch point of
+the square root at ``x_1 = 0``. The
 catalog metadata classifies both objectives as not strictly convex
 (`:not_strictly_convex`).
 
@@ -50,8 +52,10 @@ julia> values = eval_f(prob, x);
 
 julia> J = eval_jacobian(prob, x);
 
-julia> (length(values), size(J))
-(2, (2, 2))
+julia> H = eval_hessian(prob, x);
+
+julia> (length(values), size(J), length(H), size(H[1]))
+(2, (2, 2), 2, (2, 2))
 ```
 
 ## Constructor reference

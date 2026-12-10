@@ -4,8 +4,8 @@
 Construct the fixed two-variable, two-objective `MMR1` problem.
 
 The variables are bounded by `0.1 <= x[1] <= 1.0` and
-`0.0 <= x[2] <= 1.0`. An analytical Jacobian is registered; objective
-Hessians are not registered.
+`0.0 <= x[2] <= 1.0`. An analytical Jacobian and objective Hessians are
+registered.
 """
 function MMR1()
     meta = META["MMR1"]
@@ -38,11 +38,36 @@ function MMR1()
         return grad
     end
 
+    d2f1_dx2 = function (H::AbstractMatrix{T}, x::AbstractVector{T}) where {T <: AbstractFloat}
+        fill!(H, zero(T))
+        return H
+    end
+
+    # f2 = g(x2) / x1. The derivatives of g keep the constants of `f`
+    # (0.8, 0.4, 0.04) rather than the Jacobian's 10 and 1250, which differ from
+    # them in the last bits outside Float64.
+    d2f2_dx2 = function (H::AbstractMatrix{T}, x::AbstractVector{T}) where {T <: AbstractFloat}
+        u1 = (x[2] - T(0.6)) / T(0.4)
+        u2 = (x[2] - T(0.2)) / T(0.04)
+        t1 = exp(-u1^2)
+        t2 = exp(-u2^2)
+        g = T(2) - T(0.8) * t1 - t2
+        dg = T(2) * T(0.8) * u1 * t1 / T(0.4) + T(2) * u2 * t2 / T(0.04)
+        d2g = T(2) * T(0.8) * (one(T) - T(2) * u1^2) * t1 / T(0.4) / T(0.4) +
+              T(2) * (one(T) - T(2) * u2^2) * t2 / T(0.04) / T(0.04)
+        H[1, 1] = T(2) * g / x[1]^3
+        H[1, 2] = -dg / x[1]^2
+        H[2, 1] = H[1, 2]
+        H[2, 2] = d2g / x[1]
+        return H
+    end
+
     return MultiObjectiveProblem(
         n, m, (f1, f2);
         name = meta.name,
         bounds = ([0.1, 0.0], [1.0, 1.0]),
         jacobian = (df1_dx, df2_dx),
+        hessian = (d2f1_dx2, d2f2_dx2),
     )
 end
 
@@ -51,8 +76,8 @@ end
 
 Construct the fixed two-variable, two-objective `MMR2` problem.
 
-The variables are bounded in `[0, 1]^2`. An analytical Jacobian is registered;
-objective Hessians are not registered.
+The variables are bounded in `[0, 1]^2`. An analytical Jacobian and objective
+Hessians are registered.
 """
 function MMR2()
     meta = META["MMR2"]
@@ -93,11 +118,32 @@ function MMR2()
         return grad
     end
 
+    d2f1_dx2 = function (H::AbstractMatrix{T}, x::AbstractVector{T}) where {T <: AbstractFloat}
+        fill!(H, zero(T))
+        return H
+    end
+
+    # f2 = a - x1^2 / a - x1 * sin(8 pi x1), with a = 1 + 10 x2.
+    d2f2_dx2 = function (H::AbstractMatrix{T}, x::AbstractVector{T}) where {T <: AbstractFloat}
+        a = one(T) + T(10) * x[2]
+        faux = x[1] / a
+        c = T(8) * T(π)
+        angle = c * x[1]
+        sin_angle = sin(angle)
+        cos_angle = cos(angle)
+        H[1, 1] = -T(2) / a - T(2) * c * cos_angle + c^2 * x[1] * sin_angle
+        H[1, 2] = T(20) * faux / a
+        H[2, 1] = H[1, 2]
+        H[2, 2] = -T(200) * faux^2 / a
+        return H
+    end
+
     return MultiObjectiveProblem(
         n, m, (f1, f2);
         name = meta.name,
         bounds = (zeros(n), ones(n)),
         jacobian = (df1_dx, df2_dx),
+        hessian = (d2f1_dx2, d2f2_dx2),
     )
 end
 
@@ -106,8 +152,8 @@ end
 
 Construct the fixed two-variable, two-objective `MMR3` problem.
 
-The variables are bounded in `[-1, 1]^2`. An analytical Jacobian is
-registered; objective Hessians are not registered.
+The variables are bounded in `[-1, 1]^2`. An analytical Jacobian and objective
+Hessians are registered.
 """
 function MMR3()
     meta = META["MMR3"]
@@ -135,11 +181,27 @@ function MMR3()
         return grad
     end
 
+    d2f1_dx2 = function (H::AbstractMatrix{T}, x::AbstractVector{T}) where {T <: AbstractFloat}
+        fill!(H, zero(T))
+        H[1, 1] = T(6) * x[1]
+        return H
+    end
+
+    d2f2_dx2 = function (H::AbstractMatrix{T}, x::AbstractVector{T}) where {T <: AbstractFloat}
+        s = T(6) * (x[2] - x[1])
+        H[1, 1] = s
+        H[1, 2] = -s
+        H[2, 1] = H[1, 2]
+        H[2, 2] = s
+        return H
+    end
+
     return MultiObjectiveProblem(
         n, m, (f1, f2);
         name = meta.name,
         bounds = (fill(-1.0, n), fill(1.0, n)),
         jacobian = (df1_dx, df2_dx),
+        hessian = (d2f1_dx2, d2f2_dx2),
     )
 end
 
@@ -148,8 +210,8 @@ end
 
 Construct the fixed three-variable, two-objective `MMR4` problem.
 
-The variables are bounded in `[0, 4]^3`. An analytical Jacobian is registered;
-objective Hessians are not registered.
+The variables are bounded in `[0, 4]^3`. An analytical Jacobian and objective
+Hessians are registered.
 """
 function MMR4()
     meta = META["MMR4"]
@@ -180,10 +242,32 @@ function MMR4()
         return grad
     end
 
+    # f1 = x1 - 2 x2 - x3 - 36 / den, den = w' x + 1 with w = (2, 1, 2):
+    # the Hessian is -72 w w' / den^3.
+    d2f1_dx2 = function (H::AbstractMatrix{T}, x::AbstractVector{T}) where {T <: AbstractFloat}
+        s = T(72) / (T(2) * x[1] + x[2] + T(2) * x[3] + one(T))^3
+        H[1, 1] = -T(4) * s
+        H[1, 2] = -T(2) * s
+        H[1, 3] = -T(4) * s
+        H[2, 2] = -s
+        H[2, 3] = -T(2) * s
+        H[3, 3] = -T(4) * s
+        H[2, 1] = H[1, 2]
+        H[3, 1] = H[1, 3]
+        H[3, 2] = H[2, 3]
+        return H
+    end
+
+    d2f2_dx2 = function (H::AbstractMatrix{T}, x::AbstractVector{T}) where {T <: AbstractFloat}
+        fill!(H, zero(T))
+        return H
+    end
+
     return MultiObjectiveProblem(
         n, m, (f1, f2);
         name = meta.name,
         bounds = (zeros(n), fill(4.0, n)),
         jacobian = (df1_dx, df2_dx),
+        hessian = (d2f1_dx2, d2f2_dx2),
     )
 end

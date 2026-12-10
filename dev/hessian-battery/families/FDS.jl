@@ -3,9 +3,13 @@
 # exp(-x_i): entire functions, so no singular set (DEC-022) in the box
 # [-2, 2]^n nor anywhere in R^n.
 #
-# Dimensions: every nvar of the automatic set {2, 3, 4, 5, 10, 20, 30, 50, 100}
-# plus nvar = 1, the smallest the constructor accepts (outside the automatic
-# set); nobj = 3 always.
+# Dimensions: nvar = 1, the smallest the constructor accepts (outside the
+# automatic set), plus the automatic set {2, 3, 4, 5, 10, 20, 30, 50} without
+# nvar = 100; nobj = 3 always. nvar = 100 is left out for cost: the 512-bit DFf
+# of f3 (n exponentials per evaluation, O(n^2) evaluations) takes 12.5 s per
+# point locally (15.4 s for the three objectives), ~2.4x more on neuroniop, so
+# the ~374 points at n = 100 alone would need ~1.5e4 s of CPU, past the 2 h
+# budget with two workers; n = 50 runs the same loop assembly.
 #
 # Special points (not singular):
 #   x_i = i for i in {1, 2} (zeros of the diagonal of the f1 Hessian; x2 = 2 is
@@ -36,8 +40,8 @@ Family(
     name = "FDS",
     problems = [
         ProblemSpec(name = "FDS",
-            dims = vcat([(nvar = 1,)], auto_dims("FDS")),
+            dims = vcat([(nvar = 1,)], filter(d -> d.nvar <= 50, auto_dims("FDS"))),
             special_points = _fds_special),
     ],
-    notes = "Smooth (polynomial, exp): no singular set. nvar = 1 added to the automatic set.",
+    notes = "Smooth (polynomial, exp): no singular set. nvar = 1 added; nvar = 100 left out (cost).",
 )

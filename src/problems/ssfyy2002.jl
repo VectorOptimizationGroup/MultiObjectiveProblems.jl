@@ -3,8 +3,8 @@
 
 Construct the fixed one-variable, two-objective `SSFYY2` problem.
 
-The problem has no explicit variable bounds. An analytical Jacobian is
-registered; objective Hessians are not registered.
+The problem has no explicit variable bounds. An analytical Jacobian and
+objective Hessians are registered.
 """
 function SSFYY2()
     meta = META["SSFYY2"]
@@ -29,9 +29,20 @@ function SSFYY2()
         return grad
     end
 
+    h1 = function (H::AbstractMatrix{T}, x::AbstractVector{T}) where {T <: AbstractFloat}
+        H[1, 1] = T(2) + T(5) * T(π)^2 / T(2) * cos(T(π) * x[1] / T(2))
+        return H
+    end
+
+    h2 = function (H::AbstractMatrix{T}, x::AbstractVector{T}) where {T <: AbstractFloat}
+        H[1, 1] = T(2)
+        return H
+    end
+
     return MultiObjectiveProblem(
         n, m, (f1, f2);
         name = meta.name,
         jacobian = (df1_dx, df2_dx),
+        hessian = (h1, h2),
     )
 end

@@ -6,7 +6,7 @@ perturbation coefficient `lambda`.
 
 The variables are bounded in `[-0.5, 0.5]^2` when `lambda == 0`, and in
 `[-1.5, 1.5]^2` for every other value of `lambda` (including the default). An
-analytical Jacobian is registered; objective Hessians are not registered.
+analytical Jacobian and objective Hessians are registered.
 """
 function SLCDT1(; lambda::Real = 0.85)
     meta = META["SLCDT1"]
@@ -49,6 +49,25 @@ function SLCDT1(; lambda::Real = 0.85)
         return grad
     end
 
+    # f1 and f2 differ by a linear term, so they share one Hessian. With
+    # s = x1 + x2 and d = x1 - x2, it is a [1 1; 1 1] + b [1 -1; -1 1], where
+    # a = (1/2) / (1 + s^2)^(3/2) and b = (1/2) / (1 + d^2)^(3/2) plus the second
+    # derivative of lambda exp(-d^2).
+    d2f_dx2 = function (H::AbstractMatrix{T}, x::AbstractVector{T}) where {T <: AbstractFloat}
+        s = x[1] + x[2]
+        d = x[1] - x[2]
+        qs = one(T) + s^2
+        qd = one(T) + d^2
+        a = T(0.5) / (qs * sqrt(qs))
+        b = T(0.5) / (qd * sqrt(qd)) +
+            T(2) * T(lambda) * (T(2) * d^2 - one(T)) * exp(-d^2)
+        H[1, 1] = a + b
+        H[1, 2] = a - b
+        H[2, 1] = a - b
+        H[2, 2] = a + b
+        return H
+    end
+
     lo, hi = lambda == 0 ? (-0.5, 0.5) : (-1.5, 1.5)
 
     return MultiObjectiveProblem(
@@ -56,6 +75,7 @@ function SLCDT1(; lambda::Real = 0.85)
         name = meta.name,
         bounds = (fill(lo, n), fill(hi, n)),
         jacobian = (df1_dx, df2_dx),
+        hessian = (d2f_dx2, d2f_dx2),
     )
 end
 
@@ -64,8 +84,8 @@ end
 
 Construct the fixed ten-variable, three-objective `SLCDT2` problem.
 
-The variables are bounded in `[-1, 1]^10`. An analytical Jacobian is
-registered; objective Hessians are not registered.
+The variables are bounded in `[-1, 1]^10`. An analytical Jacobian and objective
+Hessians are registered.
 """
 function SLCDT2()
     meta = META["SLCDT2"]
@@ -132,10 +152,45 @@ function SLCDT2()
         return grad
     end
 
+    # The objectives are separable: diagonal Hessians.
+    d2f1_dx2 = function (H::AbstractMatrix{T}, x::AbstractVector{T}) where {T <: AbstractFloat}
+        fill!(H, zero(T))
+        H[1, 1] = T(12) * (x[1] - one(T))^2
+        @inbounds for i in 2:n
+            H[i, i] = T(2)
+        end
+        return H
+    end
+
+    d2f2_dx2 = function (H::AbstractMatrix{T}, x::AbstractVector{T}) where {T <: AbstractFloat}
+        fill!(H, zero(T))
+        @inbounds for i in 1:n
+            if i == 2
+                H[i, i] = T(12) * (x[i] + one(T))^2
+            else
+                H[i, i] = T(2)
+            end
+        end
+        return H
+    end
+
+    d2f3_dx2 = function (H::AbstractMatrix{T}, x::AbstractVector{T}) where {T <: AbstractFloat}
+        fill!(H, zero(T))
+        @inbounds for i in 1:n
+            if i == 3
+                H[i, i] = T(12) * (x[i] - one(T))^2
+            else
+                H[i, i] = T(2)
+            end
+        end
+        return H
+    end
+
     return MultiObjectiveProblem(
         n, m, (f1, f2, f3);
         name = meta.name,
         bounds = (fill(-1.0, n), fill(1.0, n)),
         jacobian = (df1_dx, df2_dx, df3_dx),
+        hessian = (d2f1_dx2, d2f2_dx2, d2f3_dx2),
     )
 end

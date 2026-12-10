@@ -82,7 +82,11 @@ its own error exceeds the tolerance. Criterion:
 
 Derivatives are compared at a reproducible pseudo-random point in the box
 given by `recommended_bounds` (`TestUtils.sample_x`). For Hessians with
-`n ≤ 2`, a grid of three points per coordinate in that box is used instead.
+`n ≤ 2`, a grid of three points per coordinate in that box is used instead,
+at the irrational fractions 1/(3+φ), 1 − 1/√3 and e − 2 of each side. The
+quartiles and the centre are avoided: zeros of `sin` and `cos` over a
+period-sized box, `x = 0` and `|x| = 1` fall there, and a wrong Hessian term
+that vanishes at every grid point would pass.
 
 The Hessian check catches regressions; it is not the verification. At each
 point, every objective Hessian is evaluated into a `NaN`-filled buffer and must

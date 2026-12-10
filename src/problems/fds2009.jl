@@ -4,7 +4,7 @@
 Construct the three-objective `FDS` problem.
 
 Requires `nvar >= 1`. Each variable is bounded in `[-2, 2]`.
-An analytical Jacobian is registered; objective Hessians are not registered.
+An analytical Jacobian and objective Hessians are registered.
 """
 function FDS(; nvar::Int = 5)
     n = nvar
@@ -64,6 +64,39 @@ function FDS(; nvar::Int = 5)
         return grad
     end
 
+    # Objective Hessians: f1 and f3 are separable (diagonal Hessians); f2 is
+    # exp(sum(x) / n) times the all-ones matrix over n^2, plus 2I.
+    d2f1_dx2 = function (H::AbstractMatrix{T}, x::AbstractVector{T}) where {T <: AbstractFloat}
+        fill!(H, zero(T))
+        for i in 1:n
+            H[i, i] = T(12) * T(i) * (x[i] - T(i))^2 / (T(n)^2)
+        end
+        return H
+    end
+
+    d2f2_dx2 = function (H::AbstractMatrix{T}, x::AbstractVector{T}) where {T <: AbstractFloat}
+        sum_x = zero(T)
+        for i in 1:n
+            sum_x += x[i]
+        end
+        c = exp(sum_x / T(n)) / (T(n)^2)
+        for j in 1:n, i in 1:n
+            H[i, j] = c
+        end
+        for i in 1:n
+            H[i, i] = c + T(2)
+        end
+        return H
+    end
+
+    d2f3_dx2 = function (H::AbstractMatrix{T}, x::AbstractVector{T}) where {T <: AbstractFloat}
+        fill!(H, zero(T))
+        for i in 1:n
+            H[i, i] = T(i) * T(n - i + 1) * exp(-x[i]) / (T(n) * T(n + 1))
+        end
+        return H
+    end
+
     bounds = (fill(-2.0, n), fill(2.0, n))
 
     return MultiObjectiveProblem(
@@ -71,5 +104,6 @@ function FDS(; nvar::Int = 5)
         name = meta.name,
         bounds = bounds,
         jacobian = (df1_dx, df2_dx, df3_dx),
+        hessian = (d2f1_dx2, d2f2_dx2, d2f3_dx2),
     )
 end

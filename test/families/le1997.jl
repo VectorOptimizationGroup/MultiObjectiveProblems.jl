@@ -97,3 +97,20 @@ end
     @test all(isfinite, H)
     @test H[1, 1] ≈ Float32(-0.1875 * big(1.0f-20)^(-1.75)) rtol = 1.0f-5
 end
+
+# The Jacobian scales y by max(|y₁|, |y₂|), as the Hessian does: finite and
+# accurate next to the singular points, where y₁² + y₂² underflows.
+@testset "LE1 Jacobian near the singular points" begin
+    prob = LE1()
+    exact(y, a) = setprecision(BigFloat, 1024) do
+        b = big.(y)
+        Float64.(2 * big(a) * (b[1]^2 + b[2]^2)^(big(a) - 1) .* b)
+    end
+    for y in ([1e-170, 0.0], [1e-170, 1e-171], [-3e-200, 2e-200], [5e-324, 0.0])
+        @test eval_jacobian_row(prob, y, 1) ≈ exact(y, 1 / 8) rtol = 1e-14
+    end
+    for x in ([nextfloat(0.5), 0.5], [prevfloat(0.5), nextfloat(0.5)], [0.5 + 1e-15, 0.5])
+        @test eval_jacobian_row(prob, x, 2) ≈ exact(x .- 0.5, 1 / 4) rtol = 1e-14
+    end
+    @test all(isfinite, eval_jacobian_row(prob, Float32[1f-30, 0], 1))
+end

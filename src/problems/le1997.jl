@@ -22,16 +22,30 @@ function LE1()
         return ((x[1] - T(0.5))^2 + (x[2] - T(0.5))^2)^T(0.25)
     end
 
+    # Gradient of (y₁² + y₂²)^a (f1: y = x, a = 1/8; f2: y = x - 1/2, a = 1/4),
+    # 2a s^(a - 1) y, with y scaled by m = max(|y₁|, |y₂|) > 0 as in the Hessian
+    # below: s is never formed from squares that underflow near the singular
+    # point. The factor m^(2a - 1) is applied as two factors m^((2a - 1) / 2),
+    # after the bounded part, so an entry overflows only where its true value
+    # does and a zero entry stays zero.
+    le1_radial_gradient! = function (grad::AbstractVector{T}, y1::T, y2::T, a::T) where {T <: AbstractFloat}
+        m = max(abs(y1), abs(y2))
+        u1 = y1 / m
+        u2 = y2 / m
+        c = T(2) * a * (u1^2 + u2^2)^(a - one(T))
+        q = m^((T(2) * a - one(T)) / T(2))
+        grad[1] = c * u1 * q * q
+        grad[2] = c * u2 * q * q
+        return grad
+    end
+
     df1_dx = function (grad::AbstractVector{T}, x::AbstractVector{T}) where {T <: AbstractFloat}
         iszero(x[1]) && iszero(x[2]) && throw(DomainError(
             (x[1], x[2]),
             "LE1 Jacobian row 1 is undefined at (0, 0).",
         ))
 
-        t = T(0.25) * (x[1]^2 + x[2]^2)^T(-0.875)
-        grad[1] = x[1] * t
-        grad[2] = x[2] * t
-        return grad
+        return le1_radial_gradient!(grad, x[1], x[2], T(0.125))
     end
 
     df2_dx = function (grad::AbstractVector{T}, x::AbstractVector{T}) where {T <: AbstractFloat}
@@ -41,10 +55,7 @@ function LE1()
             "LE1 Jacobian row 2 is undefined at (0.5, 0.5).",
         ))
 
-        t = T(0.5) * ((x[1] - T(0.5))^2 + (x[2] - T(0.5))^2)^T(-0.75)
-        grad[1] = (x[1] - T(0.5)) * t
-        grad[2] = (x[2] - T(0.5)) * t
-        return grad
+        return le1_radial_gradient!(grad, x[1] - T(0.5), x[2] - T(0.5), T(0.25))
     end
 
     # Hessian of (y₁² + y₂²)^a, the form of f1 (y = x, a = 1/8) and of f2

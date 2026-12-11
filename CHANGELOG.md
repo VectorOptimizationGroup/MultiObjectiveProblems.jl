@@ -121,6 +121,11 @@ and releases follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   the third objective writes its constants from the exponent `0.1` as the
   objective does (`0.9` and `0.4` differed from it in `BigFloat`). Elsewhere
   results change only by rounding.
+- `LE1`: the Jacobian formed `y[1]^2 + y[2]^2`, which underflows next to the
+  singular points (`(0, 0)` for the first objective, `(0.5, 0.5)` for the
+  second) and gave `Inf` or `NaN` where the true derivatives are finite (for
+  example at `[1e-170, 0]`). It now scales `y` by its largest component, as the
+  Hessian does; elsewhere results change only by rounding.
 
 ## [0.1.1] - 2026-11-17
 

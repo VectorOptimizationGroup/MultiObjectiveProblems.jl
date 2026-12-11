@@ -63,6 +63,15 @@ and releases follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   includes it.
 - Analytical objective Hessians for `Lov1`, `Lov2`, `Lov3`, `Lov4`, `Lov5` and
   `Lov6`; `filter_problems(has_hessian = true)` includes them.
+- Analytical objective Hessians for `DGO0`, `DGO1` and `DGO2`;
+  `filter_problems(has_hessian = true)` includes them. The second Hessian row
+  of `DGO2` throws a `DomainError` at `abs(x[1]) == 9`.
+
+### Changed
+
+- `DGO2`: the second Jacobian row throws a `DomainError` at `abs(x[1]) == 9`,
+  the bounds, where the derivative of the second objective diverges; it
+  returned `Inf` or `-Inf`. Objective values and the first row are unchanged.
 
 ### Fixed
 

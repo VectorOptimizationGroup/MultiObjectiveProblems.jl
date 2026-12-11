@@ -19,10 +19,25 @@ bounds are shown below.
 | `DGO1` | 1 | 2 | -10.0 | 13.0 |
 | `DGO2` | 1 | 2 | -9.0 | 9.0 |
 
-Analytical Jacobians are registered for all three constructors. **Hessians are
-not registered**. The catalog metadata classifies both objectives in `DGO0` and
+Analytical Jacobians and objective Hessians are registered for all three
+constructors. The catalog metadata classifies both objectives in `DGO0` and
 `DGO2` as strictly convex (`:strictly_convex`) and both objectives in `DGO1` as
 not strictly convex (`:not_strictly_convex`).
+
+!!! warning "Jacobian and Hessian domain"
+    In `DGO2`, the derivatives of ``f_2`` are undefined at the bounds
+    ``x_1=\pm9``, although both objective values remain defined there. For
+    ``|x_1|<9``,
+    ``f_2'(x)=x_1/\sqrt{81-x_1^2}`` and
+    ``f_2''(x)=81/(81-x_1^2)^{3/2}``; both diverge as ``|x_1|\uparrow9``,
+    including one-sided variations within the box.
+
+    Evaluating Jacobian row 2 or Hessian row 2 of `DGO2` at ``|x_1|=9``
+    throws a `DomainError`, whereas row 1 remains available through
+    `eval_jacobian_row(prob, x, 1)` and `eval_hessian_row(prob, x, 1)`. Full
+    `eval_jacobian(prob, x)` and `eval_hessian(prob, x)` calls also throw.
+    `DGO0` and `DGO1` have finite Jacobians and Hessians throughout their
+    registered boxes.
 
 ## Mathematical formulations
 
@@ -84,8 +99,10 @@ julia> values = eval_f(prob, x);
 
 julia> J = eval_jacobian(prob, x);
 
-julia> (length(values), size(J))
-(2, (2, 1))
+julia> Hs = eval_hessian(prob, x);
+
+julia> (length(values), size(J), length(Hs), size(Hs[1]))
+(2, (2, 1), 2, (1, 1))
 ```
 
 ## Constructor reference

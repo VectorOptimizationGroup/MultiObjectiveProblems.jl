@@ -78,6 +78,18 @@ and releases follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Analytical objective Hessians for `QV1`; `filter_problems(has_hessian = true)`
   includes it. As with the Jacobian, Hessian row 1 throws a `DomainError` at
   `x == zeros(nvar)` and row 2 at `x == fill(1.5, nvar)`.
+- Analytical objective Hessians for `DTLZ1`, `DTLZ2`, `DTLZ3`, `DTLZ4` and
+  `DTLZ5`; `filter_problems(has_hessian = true)` includes them. In `DTLZ4` with
+  `alpha < 2`, a Hessian row throws a `DomainError` at `x[a] == 0` where the
+  second derivative of its factor in `x[a]` diverges (see the family page).
+
+### Changed
+
+- `DTLZ4`: at `x[a] == 0` with `alpha < 1`, the Jacobian returned `NaN` or
+  `Inf`. A row now throws a `DomainError` where its derivative diverges
+  (`alpha < 1/2` for cosine factors, `alpha < 1` for sine factors) and returns
+  the finite one-sided limit otherwise. Objective values and the Jacobian at
+  `x[a] > 0` are unchanged.
 
 ### Changed
 

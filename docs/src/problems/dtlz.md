@@ -25,11 +25,34 @@ dimensions and componentwise bounds are shown below.
 | `DTLZ4` | 10 | 3 | 100.0 | 12 | 0.0 | 1.0 |
 | `DTLZ5` | 10 | 5 | — | 14 | 0.0 | 1.0 |
 
-Analytical Jacobians are registered for all five constructors. **Hessians are
-not registered**. The catalog metadata classifies every objective in `DTLZ1` through `DTLZ5`
+Analytical Jacobians and objective Hessians are registered for all five
+constructors. The catalog metadata classifies every objective in `DTLZ1` through `DTLZ5`
 as not strictly convex (`:not_strictly_convex`). This is distinct from
 `nothing`, which indicates that strict-convexity information is not available
 for a problem.
+
+!!! warning "DTLZ4 Jacobian and Hessian domain"
+    In `DTLZ4`, objective ``f_i`` contains
+    ``\cos(\pi x_a^\alpha/2)`` for ``a \le m-i`` and
+    ``\sin(\pi x_a^\alpha/2)`` for ``a = m-i+1``. On the face
+    ``x_a = 0`` the objective values remain defined, but, depending on
+    ``\alpha``, the one-sided derivatives in ``x_a`` diverge: near
+    ``x_a = 0``, the cosine factor behaves as
+    ``1 - (\pi^2/8)x_a^{2\alpha}`` and the sine factor as
+    ``(\pi/2)x_a^\alpha``.
+
+    | Factor in row ``i`` | Jacobian row throws at ``x_a = 0`` | Hessian row throws at ``x_a = 0`` |
+    |:---|:---|:---|
+    | cosine (``a \le m-i``) | ``\alpha < 1/2`` | ``\alpha < 1``, ``\alpha \ne 1/2`` |
+    | sine (``a = m-i+1``) | ``\alpha < 1`` | ``\alpha < 2``, ``\alpha \ne 1`` |
+
+    In those cases, `eval_jacobian_row(prob, x, i)` or
+    `eval_hessian_row(prob, x, i)` throws a `DomainError`, and so do the full
+    `eval_jacobian(prob, x)` and `eval_hessian(prob, x)` calls; the rows that
+    do not involve a divergent derivative remain available. In the other
+    cases, the derivatives at the face are the finite one-sided limits. The
+    default ``\alpha = 100`` gives finite Jacobians and Hessians on the whole
+    box, as do `DTLZ1`, `DTLZ2`, `DTLZ3` and `DTLZ5`.
 
 ## Mathematical formulations
 
@@ -197,8 +220,10 @@ julia> values = eval_f(prob, x);
 
 julia> J = eval_jacobian(prob, x);
 
-julia> (length(values), size(J))
-(3, (3, 12))
+julia> Hs = eval_hessian(prob, x);
+
+julia> (length(values), size(J), length(Hs), size(Hs[1]))
+(3, (3, 12), 3, (12, 12))
 ```
 
 ## Constructor reference

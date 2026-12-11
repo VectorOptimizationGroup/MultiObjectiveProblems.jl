@@ -18,3 +18,16 @@ using MultiObjectiveProblems
     @test eval_f(Lov6(), [0.27, 0.1, -0.05, 0.12, -0.15, 0.03]) ≈
           [0.27, 0.3122501692481] rtol = 1e-12
 end
+
+# Terms the generic Hessian check misses: the e₂ terms of Lov4 and the first
+# Gaussian of Lov5 (n = 3, one sampled point).
+@testset "Lov Hessian spot checks" begin
+    for (prob, x) in ((Lov4(), [1.0, 1.0]), (Lov4(), [-1.0, 0.5]),
+                      (Lov5(), [0.0, 0.15, 0.0]), (Lov5(), [0.1, 0.0, 0.1]))
+        for i in 1:prob.nobj
+            H = eval_hessian_row(prob, x, i)
+            ok, _ = TestUtils.check_hessian(y -> eval_f(prob, y, i), H, x)
+            @test ok
+        end
+    end
+end

@@ -45,3 +45,30 @@ end
     @test_throws DomainError eval_jacobian(prob, boundary)
     @test all(isfinite, eval_jacobian(prob, [eps(Float64), 0.5, 0.5]))
 end
+
+@testset "JOS4 Hessian domain" begin
+    prob = JOS4(nvar = 3)
+    boundary = [0.0, 0.5, 0.5]
+
+    @test eval_f(prob, boundary) == [0.0, 5.5]
+    @test eval_hessian_row(prob, boundary, 1) == zeros(3, 3)
+
+    error = try
+        eval_hessian_row(prob, boundary, 2)
+        nothing
+    catch exception
+        exception
+    end
+    @test error isa DomainError
+    @test occursin("x₁ > 0", sprint(showerror, error))
+
+    @test_throws DomainError eval_hessian(prob, boundary)
+    @test all(all(isfinite, H) for H in eval_hessian(prob, [eps(Float64), 0.5, 0.5]))
+
+    # At a subnormal x₁ only H₁₁ overflows (its true value exceeds floatmax);
+    # the other entries stay finite, and none is NaN.
+    H = eval_hessian_row(prob, [nextfloat(0.0), 0.5, 0.5], 2)
+    @test H[1, 1] == Inf
+    @test !any(isnan, H)
+    @test all(isfinite, H[2:end, :])
+end

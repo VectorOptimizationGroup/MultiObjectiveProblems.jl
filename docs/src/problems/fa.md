@@ -13,22 +13,35 @@ shown below.
 |:---|---:|---:|---:|---:|
 | `FA1` | 3 | 3 | 0.0 | 1.0 |
 
-Analytical Jacobians are registered for the constructor. **Hessians are not
-registered**. The catalog metadata classifies all objectives in `FA1` as not
+Analytical Jacobians and objective Hessians are registered for the
+constructor. The catalog metadata classifies all objectives in `FA1` as not
 strictly convex (`:not_strictly_convex`).
 
-!!! warning "Jacobian domain"
+!!! warning "Jacobian and Hessian domain"
     The objective values are defined throughout ``[0,1]^3``, including at
-    ``x_1=0``. The registered analytical Jacobian is defined only when
-    ``x_1>0`` because the derivatives of ``f_2`` and ``f_3`` with respect to
-    ``x_1`` contain powers of ``f_1(x)`` with negative exponents and are
-    singular at ``x_1=0``.
+    ``x_1=0``. The registered analytical Jacobian and Hessians of ``f_2`` and
+    ``f_3`` are defined only when ``x_1>0`` because their derivatives with
+    respect to ``x_1`` contain powers of ``f_1(x)`` with negative exponents
+    and are singular at ``x_1=0``.
 
     Consequently, `eval_jacobian(prob, x)` and Jacobian rows 2 and 3 throw a
     `DomainError` when ``x_1=0``. The first Jacobian row remains available there
-    through `eval_jacobian_row(prob, x, 1)`. No positive tolerance is imposed:
-    positive values are evaluated by the analytical formulas, subject to the
-    range and precision of the input floating-point type.
+    through `eval_jacobian_row(prob, x, 1)`.
+
+    The same holds for the Hessians. With ``p=0.5`` for ``f_2`` and ``p=0.1``
+    for ``f_3``, the second partial derivative with respect to ``x_1`` grows
+    as a positive multiple of ``x_1^{p-2}`` (exponents ``-1.5`` and ``-1.9``)
+    and the mixed one as ``x_1^{p-1}`` as ``x_1\downarrow0``. Hessian rows 2
+    and 3 and a full `eval_hessian(prob, x)` call throw a `DomainError` when
+    ``x_1=0``, whereas row 1, whose only nonzero entry is
+    ``\partial^2 f_1/\partial x_1^2=-16e^{-4x_1}/(1-e^{-4})``, remains
+    available through `eval_hessian_row(prob, x, 1)`.
+
+    No positive tolerance is imposed: positive values are evaluated by the
+    analytical formulas, subject to the range and precision of the input
+    floating-point type. Very close to ``x_1=0`` the second derivative of
+    ``f_2`` and ``f_3`` with respect to ``x_1`` exceeds the largest finite
+    `Float64` value and is returned as `Inf`.
 
 ## Mathematical formulations
 
@@ -72,8 +85,10 @@ julia> values = eval_f(prob, x);
 
 julia> J = eval_jacobian(prob, x);
 
-julia> (length(values), size(J))
-(3, (3, 3))
+julia> H = eval_hessian(prob, x);
+
+julia> (length(values), size(J), length(H), size(H[3]))
+(3, (3, 3), 3, (3, 3))
 ```
 
 ## Constructor reference

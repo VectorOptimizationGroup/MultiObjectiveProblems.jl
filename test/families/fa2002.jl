@@ -74,3 +74,19 @@ end
     @test isfinite(H[1, 3])
     @test H[1, 3] ≈ -1.566165f38 rtol = 1.0f-5
 end
+
+# 1 - exp(-4x₁) is computed as -expm1(-4x₁): f and the Jacobian keep full
+# precision for small x₁ > 0 (before, f was flat and rows 2 and 3 gave -Inf).
+@testset "FA1 near x₁ = 0" begin
+    prob = FA1()
+    for x1 in (1e-20, 1e-10, 5e-324)
+        x = [x1, 0.5, 0.25]
+        exact_f, exact_J = setprecision(BigFloat, 512) do
+            Float64.(eval_f(prob, big.(x))), Float64.(eval_jacobian(prob, big.(x)))
+        end
+        @test eval_f(prob, x) ≈ exact_f rtol = 1e-14
+        J = eval_jacobian(prob, x)
+        @test all(isfinite, J)
+        @test J ≈ exact_J rtol = 1e-14
+    end
+end

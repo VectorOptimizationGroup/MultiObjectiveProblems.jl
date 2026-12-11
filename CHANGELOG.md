@@ -114,6 +114,13 @@ and releases follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - `MMR1`: the Jacobian of the second objective wrote `2*0.8/0.4^2` and
   `2/0.04^2` as `10` and `1250`, which differ from the objective in the last
   bits in `BigFloat`. Results in `Float64` and `Float32` are unchanged.
+- `FA1`: the objectives and the Jacobian computed `1 - exp(-4x[1])`, which
+  cancels for small `x[1]`: below about `1e-17` (in `Float64`) the objectives
+  were flat and rows 2 and 3 of the Jacobian returned `-Inf` where the true
+  derivatives are finite. They now use `-expm1(-4x[1])`, and the Jacobian of
+  the third objective writes its constants from the exponent `0.1` as the
+  objective does (`0.9` and `0.4` differed from it in `BigFloat`). Elsewhere
+  results change only by rounding.
 
 ## [0.1.1] - 2026-11-17
 

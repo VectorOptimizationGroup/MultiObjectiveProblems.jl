@@ -14,18 +14,20 @@ function FA1()
     n = default_nvar(meta)
     m = default_nobj(meta)
 
+    # 1 - exp(-4x₁) is computed as -expm1(-4x₁) in f, the Jacobian and the
+    # Hessian: no cancellation for small x₁.
     f1 = function (x::AbstractVector{T}) where {T <: AbstractFloat}
-        return (one(T) - exp(-T(4) * x[1])) / (one(T) - exp(-T(4)))
+        return -expm1(-T(4) * x[1]) / (one(T) - exp(-T(4)))
     end
 
     f2 = function (x::AbstractVector{T}) where {T <: AbstractFloat}
-        num = (one(T) - exp(-T(4) * x[1])) / (one(T) - exp(-T(4)))
+        num = -expm1(-T(4) * x[1]) / (one(T) - exp(-T(4)))
         den = x[2] + one(T)
         return den * (one(T) - (num / den)^T(0.5))
     end
 
     f3 = function (x::AbstractVector{T}) where {T <: AbstractFloat}
-        num = (one(T) - exp(-T(4) * x[1])) / (one(T) - exp(-T(4)))
+        num = -expm1(-T(4) * x[1]) / (one(T) - exp(-T(4)))
         den = x[3] + one(T)
         return den * (one(T) - (num / den)^T(0.1))
     end
@@ -46,26 +48,30 @@ function FA1()
         return nothing
     end
 
-    df2_dx = function (grad::AbstractVector{T}, x::AbstractVector{T}) where {T <: AbstractFloat}
+    # Gradient of f = d - d^(1 - p) * (E / K)^p (f2: j = 2, p = 0.5; f3: j = 3,
+    # p = 0.1), in the form of the Hessian below: E = -expm1(-4x₁), powers of E
+    # only, and the constants written from p as in f.
+    fa1_power_gradient! = function (grad::AbstractVector{T}, x::AbstractVector{T},
+                                    j::Int, p::T) where {T <: AbstractFloat}
         check_jacobian_domain(x)
+        fill!(grad, zero(T))
         a = exp(-T(4) * x[1])
-        scale = one(T) - exp(-T(4))
-        s = ((one(T) - a) / scale) / (x[2] + one(T))
-        grad[1] = -T(2) * a / scale * s^(-T(0.5))
-        grad[2] = one(T) - T(0.5) * s^T(0.5)
-        grad[3] = zero(T)
+        E = -expm1(-T(4) * x[1])
+        K = one(T) - exp(-T(4))
+        d = x[j] + one(T)
+        q = one(T) - p
+        Ep = E^p
+        grad[1] = -T(4) * p * a * d^q * K^(-p) * Ep / E
+        grad[j] = one(T) - q * d^(-p) * K^(-p) * Ep
         return grad
     end
 
+    df2_dx = function (grad::AbstractVector{T}, x::AbstractVector{T}) where {T <: AbstractFloat}
+        return fa1_power_gradient!(grad, x, 2, T(0.5))
+    end
+
     df3_dx = function (grad::AbstractVector{T}, x::AbstractVector{T}) where {T <: AbstractFloat}
-        check_jacobian_domain(x)
-        a = exp(-T(4) * x[1])
-        scale = one(T) - exp(-T(4))
-        s = ((one(T) - a) / scale) / (x[3] + one(T))
-        grad[1] = -T(0.4) * a / scale * s^(-T(0.9))
-        grad[2] = zero(T)
-        grad[3] = one(T) - T(0.9) * s^T(0.1)
-        return grad
+        return fa1_power_gradient!(grad, x, 3, T(0.1))
     end
 
     d2f1_dx2 = function (H::AbstractMatrix{T}, x::AbstractVector{T}) where {T <: AbstractFloat}

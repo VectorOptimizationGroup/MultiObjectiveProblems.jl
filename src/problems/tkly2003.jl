@@ -17,17 +17,20 @@ function TKLY1()
         return T(2) - exp(-u1^2) - T(0.8) * exp(-u2^2)
     end
 
-    # Derivative of A; the factors 500 and 4 come from 2/0.004 and 2*0.8/0.4.
+    # Derivative of A, with the constants written as in A: 2/0.004 and
+    # 2*0.8/0.4 (in Float64 they round to 500 and 4 exactly; in BigFloat the
+    # literal 0.004 makes 2/0.004 differ from 500 by about 2e-17).
     dA = function (z::T) where {T <: AbstractFloat}
         u1 = (z - T(0.1)) / T(0.004)
         u2 = (z - T(0.9)) / T(0.4)
-        return T(500) * exp(-u1^2) * u1 + T(4) * exp(-u2^2) * u2
+        return (T(2) / T(0.004)) * exp(-u1^2) * u1 +
+               (T(2) * T(0.8) / T(0.4)) * exp(-u2^2) * u2
     end
 
     # First and second derivatives of A for the Hessian of f2, with the
-    # constants as in A: du1/dz = 1/0.004 and du2/dz = 1/0.4. In BigFloat,
-    # 2/0.004 differs from the 500 of dA by about 2e-17 (0.004 is a Float64
-    # literal), so dA is not reused here.
+    # constants as in A: du1/dz = 1/0.004 and du2/dz = 1/0.4. The first
+    # derivative is recomputed here so that it shares the exponentials with
+    # the second.
     dA_d2A = function (z::T) where {T <: AbstractFloat}
         u1 = (z - T(0.1)) / T(0.004)
         u2 = (z - T(0.9)) / T(0.4)

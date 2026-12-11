@@ -65,6 +65,10 @@ and releases follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   differed from the implemented objective by about 6e-17 (relative), because
   their constants were rounded separately; they are now exact. `Float32` and
   `Float64` results are unchanged.
+- `TKLY1`: the Jacobian of the second objective wrote the constants `2/0.004`
+  and `2*0.8/0.4` as `500` and `4`; in `BigFloat` the first differs from the
+  objective by about `2e-17`. Results in `Float64` are unchanged; in `Float32`
+  they change by about one ulp.
 
 ## [0.1.1] - 2026-11-17
 

@@ -12,11 +12,11 @@ optimization” [LE1997](@cite).
 |:---|---:|---:|---:|---:|
 | `LE1` | 2 | 2 | -5.0 | 10.0 |
 
-An analytical Jacobian is registered. Hessians are not registered. The
-catalog metadata classifies both objectives as not strictly convex
+An analytical Jacobian and objective Hessians are registered. The catalog
+metadata classifies both objectives as not strictly convex
 (`:not_strictly_convex`).
 
-!!! warning "Jacobian domain"
+!!! warning "Jacobian and Hessian domain"
     Both objective values are defined throughout ``[-5,10]^2``. The first
     objective is not differentiable at ``(0,0)``, and the second is not
     differentiable at ``(0.5,0.5)``. Consequently, Jacobian row 1 throws a
@@ -24,10 +24,18 @@ catalog metadata classifies both objectives as not strictly convex
     ``(0.5,0.5)``. The other row remains available at each point through
     `eval_jacobian_row`.
 
-    A full `eval_jacobian(prob, x)` call throws at either singular point. No
-    positive tolerance is imposed: all other points are evaluated by the
-    analytical formulas, subject to the range and precision of the input
-    floating-point type.
+    The same holds for the Hessians. Near its singular point, the Hessian norm
+    of ``f_1`` grows as ``\lVert x\rVert^{-7/4}`` and that of ``f_2`` as
+    ``\lVert x-(\tfrac{1}{2},\tfrac{1}{2})\rVert^{-3/2}``. Hessian row 1 throws a
+    `DomainError` at ``(0,0)`` and row 2 at ``(0.5,0.5)``; the other row
+    remains available at each point through `eval_hessian_row`.
+
+    A full `eval_jacobian(prob, x)` or `eval_hessian(prob, x)` call throws at
+    either singular point. No positive tolerance is imposed: all other points
+    are evaluated by the analytical formulas, subject to the range and
+    precision of the input floating-point type. Very close to ``(0,0)`` the
+    Hessian entries of ``f_1`` exceed the largest finite `Float64` value and
+    are returned as `Inf` or `-Inf`.
 
 ## Mathematical formulation
 
@@ -64,8 +72,10 @@ julia> values = eval_f(prob, x);
 
 julia> J = eval_jacobian(prob, x);
 
-julia> (length(values), size(J))
-(2, (2, 2))
+julia> H = eval_hessian(prob, x);
+
+julia> (length(values), size(J), length(H), size(H[2]))
+(2, (2, 2), 2, (2, 2))
 ```
 
 ## Constructor reference

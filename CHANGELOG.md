@@ -72,6 +72,9 @@ and releases follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Analytical objective Hessians for `JOS1` and `JOS4`;
   `filter_problems(has_hessian = true)` includes them. As with the Jacobian,
   the second Hessian row of `JOS4` throws a `DomainError` at `x[1] == 0`.
+- Analytical objective Hessians for `LE1`; `filter_problems(has_hessian = true)`
+  includes it. As with the Jacobian, Hessian row 1 throws a `DomainError` at
+  `x == [0, 0]` and row 2 at `x == [0.5, 0.5]`.
 
 ### Changed
 

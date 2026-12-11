@@ -84,7 +84,8 @@ function QV1(; nvar::Int = 16)
     # Rewrites, exact in exact arithmetic:
     # - 10 - 10 cos(2 pi y) = 20 sin(pi y)^2 = 20 pi^2 y^2 sinc(y)^2 and
     #   20 pi sin(2 pi y) = 40 pi^2 y sinc(2y), so no cancellation near y = 0
-    #   (10 - 10 cos(2 pi y) is exactly zero in Float64 for |y| < 3e-8);
+    #   (in Float64, 10 - 10 cos(2 pi y) is exactly zero for |y| < 1.7e-9 and a
+    #   multiple of 1.8e-15 above);
     # - y is scaled by m = max_i |y_i| > 0 (v = y / m): with
     #   sigma = s / m^2 = sum_i v_i^2 (1 + 20 pi^2 sinc(y_i)^2) in [1, n(1 + 20 pi^2)]
     #   and w = g'(y) / m = v .* (2 + 40 pi^2 sinc(2y)),

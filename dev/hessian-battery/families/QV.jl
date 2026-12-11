@@ -26,7 +26,7 @@
 # regular there); points at distances 1e-6, 1e-12 and 1e-15 from each centre
 # along e_1 and along (1, -1, 1, -1, ...); one nonzero coordinate (exact zero
 # off-diagonal entries); integer and half-integer y (sin(2 pi y) = 0, so
-# g' = 2y and the sinc factors vanish or equal 1); zeros of g''
+# g' = 2y and sinc(2y) vanishes; sinc(y) also vanishes for nonzero integers); zeros of g''
 # (cos(2 pi y) = -1 / (20 pi^2)).
 const _QV_D2G_ZERO = acos(-1 / (20 * pi^2)) / (2 * pi)
 

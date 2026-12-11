@@ -34,7 +34,9 @@ function MMR1()
         t2 = exp(-((x[2] - T(0.2)) / T(0.04))^2)
         g = T(2) - T(0.8) * t1 - t2
         grad[1] = -g / x[1]^2
-        grad[2] = (T(10) * t1 * (x[2] - T(0.6)) + T(1250) * t2 * (x[2] - T(0.2))) / x[1]
+        # Constants as in g: 2*0.8/0.4^2 (= 10) and 2/0.04^2 (= 1250).
+        grad[2] = ((T(2) * T(0.8) / T(0.4) / T(0.4)) * t1 * (x[2] - T(0.6)) +
+                   (T(2) / T(0.04) / T(0.04)) * t2 * (x[2] - T(0.2))) / x[1]
         return grad
     end
 
@@ -44,8 +46,7 @@ function MMR1()
     end
 
     # f2 = g(x2) / x1. The derivatives of g keep the constants of `f`
-    # (0.8, 0.4, 0.04) rather than the Jacobian's 10 and 1250, which differ from
-    # them in the last bits outside Float64.
+    # (0.8, 0.4, 0.04), as the Jacobian does.
     d2f2_dx2 = function (H::AbstractMatrix{T}, x::AbstractVector{T}) where {T <: AbstractFloat}
         u1 = (x[2] - T(0.6)) / T(0.4)
         u2 = (x[2] - T(0.2)) / T(0.04)

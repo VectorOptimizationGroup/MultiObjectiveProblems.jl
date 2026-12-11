@@ -69,6 +69,9 @@ and releases follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   and `2*0.8/0.4` as `500` and `4`; in `BigFloat` the first differs from the
   objective by about `2e-17`. Results in `Float64` are unchanged; in `Float32`
   they change by about one ulp.
+- `MMR1`: the Jacobian of the second objective wrote `2*0.8/0.4^2` and
+  `2/0.04^2` as `10` and `1250`, which differ from the objective in the last
+  bits in `BigFloat`. Results in `Float64` and `Float32` are unchanged.
 
 ## [0.1.1] - 2026-11-17
 

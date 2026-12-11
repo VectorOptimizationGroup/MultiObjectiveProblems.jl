@@ -76,11 +76,17 @@ _qv1_center = SingularSet(
 Family(
     name = "QV",
     problems = [
+        # n = 100 left out (decision asked in the family note): a run at
+        # --scale 0.01 estimated 3.5 h of wall time with 3 workers, over the
+        # 2 h budget, almost all of it at n = 100 (about 320 structural points,
+        # cost ~ n^3 per point). n = 1 added (allowed by the constructor).
         ProblemSpec(name = "QV1", special_points = _qv1_special,
+            dims = vcat([(nvar = 1,)], filter(d -> d.nvar <= 50, auto_dims("QV1"))),
             singular = [_qv1_origin, _qv1_center]),
     ],
     notes = "R2 sets inside the box: 0^n for row 1 and 1.5^n for row 2, as the Jacobian. " *
             "At the probe's S + 1 ulp point around the origin the true H of f1 overflows Float64 " *
             "(+-Inf accepted there); zero entries must stay zero. The probe's e_exata at small t " *
-            "reflects the cancellation of f's cosine form in the BigFloat reference.",
+            "reflects the cancellation of f's cosine form in the BigFloat reference. " *
+            "nvar = 1 added; nvar = 100 left out (cost).",
 )

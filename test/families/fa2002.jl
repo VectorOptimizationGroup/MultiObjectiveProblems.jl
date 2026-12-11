@@ -66,4 +66,11 @@ end
         @test H[1, j] ≈ reference rtol = 1e-14
         @test isfinite(H[j, j]) && H[j, j] > 0
     end
+
+    # Float32: at x₁ = 20 nextfloat(0f0) the true H[1, 3] of f₃ (about -1.6e38)
+    # is finite although E^p / E exceeds floatmax(Float32).
+    H = eval_hessian_row(prob, Float32[20 * nextfloat(0.0f0), 0.5, 0.5], 3)
+    @test !any(isnan, H)
+    @test isfinite(H[1, 3])
+    @test H[1, 3] ≈ -1.566165f38 rtol = 1.0f-5
 end

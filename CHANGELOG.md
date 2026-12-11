@@ -85,17 +85,18 @@ and releases follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Changed
 
+- `DGO2`: the second Jacobian row throws a `DomainError` at `abs(x[1]) == 9`,
+  the bounds, where the derivative of the second objective diverges; it
+  returned `Inf` or `-Inf`. It also throws for `abs(x[1]) > 9`, where the
+  objective already throws, and for `x[1] = NaN`, where it returned `NaN`. It
+  now computes `81 - x[1]^2` as `(9 - x[1]) * (9 + x[1])`, which removes a
+  cancellation near the bounds (6 % at `prevfloat(9.0)`); elsewhere it changes
+  only by rounding. Objective values and the first row are unchanged.
 - `DTLZ4`: at `x[a] == 0` with `alpha < 1`, the Jacobian returned `NaN` or
   `Inf`. A row now throws a `DomainError` where its derivative diverges
   (`alpha < 1/2` for cosine factors, `alpha < 1` for sine factors) and returns
   the finite one-sided limit otherwise. Objective values and the Jacobian at
   `x[a] > 0` are unchanged.
-
-### Changed
-
-- `DGO2`: the second Jacobian row throws a `DomainError` at `abs(x[1]) == 9`,
-  the bounds, where the derivative of the second objective diverges; it
-  returned `Inf` or `-Inf`. Objective values and the first row are unchanged.
 
 ### Fixed
 

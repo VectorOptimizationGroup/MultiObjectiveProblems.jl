@@ -69,3 +69,13 @@ end
         @test isapprox(H, exact; rtol = 1e-14)
     end
 end
+
+# 81 - x₁² is computed as (9 - x₁)(9 + x₁): no cancellation next to the bounds.
+@testset "DGO2 Jacobian near the bounds" begin
+    for x1 in (prevfloat(9.0), nextfloat(-9.0), 9.0 - 1e-10, 9.0 - 1e-5)
+        exact = setprecision(BigFloat, 256) do
+            Float64(big(x1) / sqrt(big(81) - big(x1)^2))
+        end
+        @test eval_jacobian_row(DGO2(), [x1], 2)[1] ≈ exact rtol = 1e-14
+    end
+end

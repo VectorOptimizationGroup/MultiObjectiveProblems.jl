@@ -138,7 +138,8 @@ function DGO2()
             "its x₁ derivative is undefined at |x₁| = 9.",
         ))
 
-        grad[1] = x[1] / sqrt(T(81) - x[1]^2)
+        # 81 - x₁² as (9 - x₁)(9 + x₁), as in the Hessian: no cancellation near |x₁| = 9.
+        grad[1] = x[1] / sqrt((T(9) - x[1]) * (T(9) + x[1]))
         return grad
     end
 

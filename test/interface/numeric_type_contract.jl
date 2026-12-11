@@ -43,7 +43,10 @@ function _test_objective_and_jacobian_types(@nospecialize(prob), ::Type{T}) wher
 end
 
 function _test_hessian_types(@nospecialize(prob), ::Type{T}) where {T <: AbstractFloat}
-    x = _interior_point(prob, T)
+    # Off-centre interior point: a Hessian row may throw a `DomainError` at a
+    # singular point that sits at the centre of the box (QV1: `0ⁿ`, DEC-022 R2).
+    lower, upper = recommended_bounds(prob)
+    x = [T(lower[i]) + (T(upper[i]) - T(lower[i])) * T(0.375) for i in 1:prob.nvar]
 
     Hs = MultiObjectiveProblems.eval_hessian(prob, x)
     @test length(Hs) == prob.nobj

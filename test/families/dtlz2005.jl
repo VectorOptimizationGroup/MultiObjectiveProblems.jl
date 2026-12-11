@@ -53,3 +53,67 @@ end
     x = fill(0.75, dtlz4_default.nvar)
     @test eval_f(dtlz4_default, x) == eval_f(dtlz4_explicit, x)
 end
+
+# DEC-022, R5: in DTLZ4, x[a]^alpha makes some derivatives undefined at the face
+# x[a] = 0. Row i has cos(π x[a]^α/2) for a ≤ nobj - i and sin(π x[a]^α/2) for
+# a = nobj - i + 1. At x[a] = 0, the Jacobian row diverges for α < 1/2
+# (cosine) or α < 1 (sine); the Hessian row for α ∈ (0, 1) \ {1/2} (cosine)
+# or α ∈ (0, 2) \ {1} (sine). The other values at the face are limits of
+# 0·∞ products, evaluated without NaN (R3).
+@testset "DTLZ4 Jacobian and Hessian domain" begin
+    # nobj = 3, x[2] = 0: cosine factor of row 1, sine factor of row 2;
+    # row 3 depends on x[1] only.
+    face = [0.5, 0.0, 0.5, 0.5]
+    rowthrows(f, prob, x, i) = try
+        f(prob, x, i)
+        false
+    catch exception
+        exception isa DomainError || rethrow()
+        true
+    end
+
+    for (alpha, jacobian_rows, hessian_rows) in (
+        (0.3, [1, 2], [1, 2]),
+        (0.5, [2], [2]),
+        (0.75, [2], [1, 2]),
+        (1.0, Int[], Int[]),
+        (1.5, Int[], [2]),
+        (2.0, Int[], Int[]),
+        (100.0, Int[], Int[]),
+    )
+        prob = DTLZ4(k = 2, nobj = 3, alpha = alpha)
+        @test all(isfinite, eval_f(prob, face))
+        for i in 1:3
+            @test rowthrows(eval_jacobian_row, prob, face, i) == (i in jacobian_rows)
+            @test rowthrows(eval_hessian_row, prob, face, i) == (i in hessian_rows)
+            i in jacobian_rows || @test all(isfinite, eval_jacobian_row(prob, face, i))
+            i in hessian_rows || @test all(isfinite, eval_hessian_row(prob, face, i))
+        end
+        if !isempty(hessian_rows)
+            @test_throws DomainError eval_hessian(prob, face)
+            @test_throws DomainError eval_hessian_row(prob, Float32.(face), hessian_rows[1])
+            @test_throws DomainError eval_hessian_row(prob, BigFloat.(face), hessian_rows[1])
+        end
+        isempty(jacobian_rows) || @test_throws DomainError eval_jacobian(prob, face)
+
+        inside = copy(face)
+        inside[2] = eps(Float64)
+        @test all(isfinite, eval_jacobian(prob, inside))
+        @test all(H -> all(isfinite, H), eval_hessian(prob, inside))
+    end
+
+    error = try
+        eval_hessian_row(DTLZ4(k = 2, nobj = 3, alpha = 0.75), face, 1)
+        nothing
+    catch exception
+        exception
+    end
+    @test occursin("x[2] > 0", sprint(showerror, error))
+
+    # Removable cases at the face: limits, not NaN. With α = 1/2,
+    # ∂f₁/∂x₂ = -(1 + g) cos(π x₁^α/2) π²/8 and ∂²f₁/∂x₂² = (1 + g) cos(π x₁^α/2) π⁴/192.
+    prob = DTLZ4(k = 2, nobj = 3, alpha = 0.5)
+    c1 = (1 + 0.0) * cos(sqrt(0.5) * π / 2)
+    @test eval_jacobian_row(prob, face, 1)[2] ≈ -c1 * π^2 / 8 rtol = 1e-14
+    @test eval_hessian_row(prob, face, 1)[2, 2] ≈ c1 * π^4 / 192 rtol = 1e-14
+end

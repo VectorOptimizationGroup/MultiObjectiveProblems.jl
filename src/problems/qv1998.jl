@@ -16,23 +16,58 @@ function QV1(; nvar::Int = 16)
     meta = META["QV1"]
     m = default_nobj(meta)
 
-    f1 = function (x::AbstractVector{T}) where {T <: AbstractFloat}
-        twoπ = T(2) * T(π)
-        s = zero(T)
+    # f = (s / n)^(1/4), s = sum_i g(y_i), g(y) = y^2 - 10 cos(2 pi y) + 10,
+    # with y = x - c (c = 0 for f1, c = 1.5 for f2). f, the Jacobian and the
+    # Hessian use the same rewrites, exact in exact arithmetic:
+    # - 10 - 10 cos(2 pi y) = 20 sin(pi y)^2 = 20 pi^2 y^2 sinc(y)^2 and
+    #   20 pi sin(2 pi y) = 40 pi^2 y sinc(2y), so no cancellation near y = 0
+    #   (in Float64, 10 - 10 cos(2 pi y) is exactly zero for |y| < 1.7e-9 and a
+    #   multiple of 1.8e-15 above);
+    # - y is scaled by m = max_i |y_i| (v = y / m), with
+    #   sigma = s / m^2 = sum_i v_i^2 (1 + 20 pi^2 sinc(y_i)^2) in [1, n(1 + 20 pi^2)],
+    #   so no square that underflows near the minimizer is formed. Then
+    #   f = (sigma / n)^(1/4) m^(1/2) (f = 0 at y = 0) and
+    #   grad f = (sigma / n)^(-3/4) / (4n) * w * m^(-1/2), w = g'(y) / m = v .* (2 + 40 pi^2 sinc(2y)).
+    qv1_scale = function (x::AbstractVector{T}, center::T) where {T <: AbstractFloat}
+        k = T(10) * (T(2) * T(π))^2
+        mx = zero(T)
         @inbounds for i in 1:n
-            s += x[i]^2 - T(10) * cos(twoπ * x[i]) + T(10)
+            mx = max(mx, abs(x[i] - center))
         end
-        return (s / T(n))^T(0.25)
+        σ = zero(T)
+        iszero(mx) && return mx, σ
+        @inbounds for i in 1:n
+            y = x[i] - center
+            σ += (y / mx)^2 * (one(T) + k / T(2) * sinc(y)^2)
+        end
+        return mx, σ
+    end
+
+    qv1_objective = function (x::AbstractVector{T}, center::T) where {T <: AbstractFloat}
+        mx, σ = qv1_scale(x, center)
+        iszero(mx) && return zero(T)
+        return (σ / T(n))^T(0.25) * sqrt(mx)
+    end
+
+    # m^(-1/2) is applied as two factors m^(-1/4), after the bounded part.
+    qv1_gradient! = function (grad::AbstractVector{T}, x::AbstractVector{T}, center::T) where {T <: AbstractFloat}
+        k = T(10) * (T(2) * T(π))^2
+        mx, σ = qv1_scale(x, center)
+        c = (σ / T(n))^(-T(0.75)) / (T(4) * T(n))
+        q = mx^(-T(0.25))
+        @inbounds for i in 1:n
+            y = x[i] - center
+            grad[i] = c * ((y / mx) * (T(2) + k * sinc(T(2) * y))) * q * q
+        end
+        return grad
+    end
+
+    f1 = function (x::AbstractVector{T}) where {T <: AbstractFloat}
+        return qv1_objective(x, zero(T))
     end
 
     f2 = function (x::AbstractVector{T}) where {T <: AbstractFloat}
-        twoπ = T(2) * T(π)
-        s = zero(T)
-        @inbounds for i in 1:n
-            y = x[i] - T(1.5)
-            s += y^2 - T(10) * cos(twoπ * y) + T(10)
-        end
-        return (s / T(n))^T(0.25)
+        return qv1_objective(x, T(1.5))
     end
 
     df1_dx = function (grad::AbstractVector{T}, x::AbstractVector{T}) where {T <: AbstractFloat}
@@ -41,18 +76,7 @@ function QV1(; nvar::Int = 16)
             "QV1 Jacobian row 1 is undefined at the first objective minimizer " *
             "(0, ..., 0).",
         ))
-
-        twoπ = T(2) * T(π)
-        s = zero(T)
-        @inbounds for i in 1:n
-            s += x[i]^2 - T(10) * cos(twoπ * x[i]) + T(10)
-        end
-
-        factor = T(0.25) * (s / T(n))^(-T(0.75)) / T(n)
-        @inbounds for i in 1:n
-            grad[i] = factor * (T(2) * x[i] + T(20) * T(π) * sin(twoπ * x[i]))
-        end
-        return grad
+        return qv1_gradient!(grad, x, zero(T))
     end
 
     df2_dx = function (grad::AbstractVector{T}, x::AbstractVector{T}) where {T <: AbstractFloat}
@@ -61,20 +85,7 @@ function QV1(; nvar::Int = 16)
             "QV1 Jacobian row 2 is undefined at the second objective minimizer " *
             "(1.5, ..., 1.5).",
         ))
-
-        twoπ = T(2) * T(π)
-        s = zero(T)
-        @inbounds for i in 1:n
-            y = x[i] - T(1.5)
-            s += y^2 - T(10) * cos(twoπ * y) + T(10)
-        end
-
-        factor = T(0.25) * (s / T(n))^(-T(0.75)) / T(n)
-        @inbounds for i in 1:n
-            y = x[i] - T(1.5)
-            grad[i] = factor * (T(2) * y + T(20) * T(π) * sin(twoπ * y))
-        end
-        return grad
+        return qv1_gradient!(grad, x, T(1.5))
     end
 
     # Hessian of f = (s / n)^(1/4), s = sum_i g(y_i), g(y) = y^2 - 10 cos(2 pi y) + 10,

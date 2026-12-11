@@ -126,6 +126,13 @@ and releases follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   second) and gave `Inf` or `NaN` where the true derivatives are finite (for
   example at `[1e-170, 0]`). It now scales `y` by its largest component, as the
   Hessian does; elsewhere results change only by rounding.
+- `QV1`: the objectives and the Jacobian computed
+  `y^2 - 10 cos(2 pi y) + 10`, which cancels near the minimizers: in `Float64`
+  the objective was exactly zero for `maximum(abs, y) < 1.7e-9` and the
+  Jacobian returned `Inf` and `NaN` there (for example at `[1e-9, 0]`), where
+  the true values are finite. Both now write `10 - 10 cos(2 pi y)` as
+  `20 pi^2 y^2 sinc(y)^2` and scale `y` by its largest component, as the
+  Hessian does; elsewhere results change only by rounding.
 
 ## [0.1.1] - 2026-11-17
 

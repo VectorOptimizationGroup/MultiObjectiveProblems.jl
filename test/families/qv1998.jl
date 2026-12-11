@@ -99,3 +99,25 @@ end
     @test all(isfinite, H32)
     @test H32 ≈ Float32.(eval_hessian_row(prob, big.(x32), 1)) rtol = 1e-5
 end
+
+# f and the Jacobian use the rewrites of the Hessian (sinc, scaling by the
+# largest component): accurate next to the minimizers, where
+# y^2 - 10 cos(2 pi y) + 10 cancels.
+@testset "QV1 near the minimizers" begin
+    prob = QV1(nvar = 2)
+    exact(x, c) = setprecision(BigFloat, 1024) do
+        y = big.(x) .- big(c)
+        s = sum(yi^2 + 20 * sinpi(yi)^2 for yi in y)
+        f = (s / 2)^(big(1) / 4)
+        g = [(s / 2)^(-big(3) / 4) / 8 * (2yi + 20 * big(π) * sinpi(2yi)) for yi in y]
+        Float64(f), Float64.(g)
+    end
+    for (x, i, c) in (([1e-9, 0.0], 1, 0.0), ([1e-200, -3e-201], 1, 0.0),
+                      ([1.5 + 4e-16, 1.5], 2, 1.5), ([1.5 - 1e-12, 1.5 + 2e-12], 2, 1.5))
+        f, g = exact(x, c)
+        @test eval_f(prob, x, i) ≈ f rtol = 1e-14
+        @test eval_jacobian_row(prob, x, i) ≈ g rtol = 1e-14
+    end
+    @test eval_f(prob, [0.0, 0.0], 1) == 0
+    @test eval_f(prob, [1.5, 1.5], 2) == 0
+end

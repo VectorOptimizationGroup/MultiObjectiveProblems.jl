@@ -309,7 +309,7 @@ function DTLZ2(; k::Int = 10, nobj::Int = 3)
                 if i > 1
                     other_prod *= sin(x[m-i+1] * π / T(2))
                 end
-                grad[j] = (one(T) + gx) * (-π / T(2)) * sin(x[j] * π / T(2)) * other_prod
+                grad[j] = (one(T) + gx) * (-(π / T(2))) * sin(x[j] * π / T(2)) * other_prod
             end
 
             if i > 1
@@ -430,7 +430,7 @@ function DTLZ3(; k::Int = 10, nobj::Int = 3)
                 if i > 1
                     other_prod *= sin(x[m-i+1] * π / T(2))
                 end
-                grad[j] = (one(T) + gx) * (-π / T(2)) * sin(x[j] * π / T(2)) * other_prod
+                grad[j] = (one(T) + gx) * (-(π / T(2))) * sin(x[j] * π / T(2)) * other_prod
             end
 
             if i > 1
@@ -594,7 +594,7 @@ function DTLZ4(; k::Int = 10, nobj::Int = 3, alpha::Real = 100.0)
                     # x = 0; its limit is π/4 for α = 1/2 and 0 for α > 1/2.
                     (one(T) + gx) * (-(π / T(2))) * (alpha_T == T(0.5) ? π / T(4) : zero(T)) * other_prod
                 else
-                    (one(T) + gx) * (-π / T(2)) * alpha_T * x[j]^(alpha_T - one(T)) * sin(x[j]^alpha_T * π / T(2)) * other_prod
+                    (one(T) + gx) * (-(π / T(2))) * alpha_T * x[j]^(alpha_T - one(T)) * sin(x[j]^alpha_T * π / T(2)) * other_prod
                 end
             end
 

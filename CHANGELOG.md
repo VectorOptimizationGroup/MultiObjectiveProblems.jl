@@ -133,6 +133,10 @@ and releases follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   the true values are finite. Both now write `10 - 10 cos(2 pi y)` as
   `20 pi^2 y^2 sinc(y)^2` and scale `y` by its largest component, as the
   Hessian does; elsewhere results change only by rounding.
+- `DTLZ2`, `DTLZ3`, `DTLZ4`: the Jacobian computed `-pi / 2` as `(-pi) / T(2)`,
+  where `-pi` is a `Float64`, so in `BigFloat` (and `Float32`) the factor
+  differed from the `pi / 2` of the objectives by about `1e-17` (relative). It
+  is now `-(pi / T(2))`. Results in `Float64` are unchanged.
 
 ## [0.1.1] - 2026-11-17
 

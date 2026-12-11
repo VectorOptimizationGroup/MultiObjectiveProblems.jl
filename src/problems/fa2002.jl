@@ -88,9 +88,9 @@ function FA1()
     # d = x[j] + 1. E is computed as -expm1(-4x₁), exact for tiny x₁, and the
     # ratio E / (K * d) is never formed: only powers of E, so a subnormal x₁ keeps
     # full precision. E^p / E replaces E^(p - 1), whose rounded exponent
-    # (p - 1 in T) loses digits when log(E) is large. Near x₁ = 0, where those
-    # quotients grow, the factors in front of them are at least about 1, so an
-    # entry overflows only where the true value does.
+    # (p - 1 in T) loses digits when log(E) is large. Each prefactor multiplies
+    # E^p before the divisions by E, which E ≤ 1 can only increase, so an entry
+    # overflows only where the true value does (also for subnormal x₁ in Float32).
     fa1_power_hessian! = function (H::AbstractMatrix{T}, x::AbstractVector{T},
                                    j::Int, p::T) where {T <: AbstractFloat}
         check_hessian_domain(x)
@@ -101,8 +101,8 @@ function FA1()
         d = x[j] + one(T)
         q = one(T) - p
         Ep = E^p
-        H[1, 1] = T(16) * p * a * d^q * K^(-p) * (Ep / E / E) * (q * a + E)
-        h1j = -T(4) * p * q * a * K^(-p) * d^(-p) * (Ep / E)
+        H[1, 1] = T(16) * p * a * d^q * K^(-p) * (q * a + E) * Ep / E / E
+        h1j = -T(4) * p * q * a * K^(-p) * d^(-p) * Ep / E
         H[1, j] = h1j
         H[j, 1] = h1j
         H[j, j] = p * q * Ep * K^(-p) * d^(-p - one(T))

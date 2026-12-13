@@ -7,6 +7,27 @@ and releases follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Changed
+
+- Strict-convexity metadata now follows a stated definition, written in the
+  docstring of `ProblemMeta`: an objective is marked `:strictly_convex` when it
+  is strictly convex, in the mathematical sense, on the registered box of the
+  default instance, or on the whole space when no bounds are registered. The
+  mark does not imply a positive definite Hessian. Marks corrected:
+  - `AP1`, `AP3`, `AP4`: the first objective, a sum of fourth powers, is now
+    `:strictly_convex`.
+  - `SLCDT2`: all three objectives are now `:strictly_convex`.
+  - `AAS1`, `AAS2`: both objectives are now `:strictly_convex`; the metadata
+    was unavailable (`nothing`).
+
+  `filter_problems(any_strictly_convex = true)` now also returns `AAS1`,
+  `AAS2`, `AP3` and `SLCDT2` (28 problems, was 24), and
+  `filter_problems(all_strictly_convex = true)` also returns `AAS1`, `AAS2`,
+  `AP1`, `AP4` and `SLCDT2` (17, was 12). With `any_strictly_convex = false`,
+  `AP3` and `SLCDT2` are no longer returned; with `all_strictly_convex = false`,
+  `AP1`, `AP4` and `SLCDT2` are no longer returned. Every problem now has
+  strict-convexity metadata.
+
 ## [0.1.2] - 2026-12-13
 
 ### Added

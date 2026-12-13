@@ -111,6 +111,19 @@ count general constraints, excluding variable bounds. Derivative flags record
 registered analytical evaluators separately for objectives and constraints.
 `strict_convexity` contains `:strictly_convex` or `:not_strictly_convex` for
 each objective of the default instance, or `nothing` when unavailable.
+
+An objective `f` is marked `:strictly_convex` when it is finite and strictly
+convex on the set `C`, that is, `f(t*x + (1 - t)*y) < t*f(x) + (1 - t)*f(y)`
+for all distinct `x` and `y` in `C` and all `0 < t < 1`. The set `C` is the
+registered box of the default instance, or the whole space when the problem
+registers no bounds; general constraints are not taken into account. Every
+other objective is marked `:not_strictly_convex`, and it may still be convex.
+
+The mark does not state that the Hessian is positive definite, or even defined,
+at every point of `C`. For example, `x -> x^4` is strictly convex and its
+second derivative vanishes at zero. The mark refers to the default dimensions
+and parameters, and it may not hold for other instances of the same
+constructor.
 """
 struct ProblemMeta
     dimension::AbstractDimensionSpec

@@ -161,9 +161,13 @@ has no matches.
 Derivative registration does not guarantee differentiability at every point
 of a problem's domain. Consult the family documentation for restrictions.
 
-Problems with unavailable strict-convexity metadata are excluded whenever
-either strict-convexity filter is requested, including with `false`. An
-objective marked not strictly convex may still be convex.
+Strict convexity is the mathematical property, judged for each objective of
+the default instance on the registered box, or on the whole space when no
+bounds are registered. It does not imply a positive definite Hessian; see
+[`ProblemMeta`](@ref) for the definition. An objective marked not strictly
+convex may still be convex. Problems with unavailable strict-convexity metadata
+are excluded whenever either strict-convexity filter is requested, including
+with `false`.
 
 # Examples
 ```julia

@@ -21,8 +21,12 @@ pairs ``\lambda=0`` with the domain ``[-0.5,0.5]^2`` and ``\lambda=0.85`` with
 Analytical Jacobians and objective Hessians are registered for both
 constructors, for every value of `λ`; all objectives are smooth on the whole
 space. The two objective Hessians of `SLCDT1` coincide, since `f_1` and `f_2`
-differ by a linear term, and those of `SLCDT2` are diagonal. The catalog metadata classifies every objective of `SLCDT1` and
-`SLCDT2` as not strictly convex (`:not_strictly_convex`).
+differ by a linear term, and those of `SLCDT2` are diagonal. The catalog
+metadata classifies both objectives of `SLCDT1`, with the default `λ = 0.85`,
+as not strictly convex (`:not_strictly_convex`) and all three objectives of
+`SLCDT2` as strictly convex (`:strictly_convex`). The Hessian of each `SLCDT2`
+objective is singular where its fourth-power term vanishes, which happens on a
+face of the box.
 
 ## Mathematical formulations
 

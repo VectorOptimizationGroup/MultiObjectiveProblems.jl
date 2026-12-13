@@ -19,10 +19,14 @@ for each constructor.
 Analytical Jacobians and Hessians are registered for all four constructors.
 The catalog metadata classifies the strict convexity of the objective functions
 as follows:
-- `AP1`: `[:not_strictly_convex, :strictly_convex, :strictly_convex]`
+- `AP1`: `[:strictly_convex, :strictly_convex, :strictly_convex]`
 - `AP2`: `[:strictly_convex, :strictly_convex]`
-- `AP3`: `[:not_strictly_convex, :not_strictly_convex]`
-- `AP4`: `[:not_strictly_convex, :strictly_convex, :strictly_convex]`
+- `AP3`: `[:strictly_convex, :not_strictly_convex]`
+- `AP4`: `[:strictly_convex, :strictly_convex, :strictly_convex]`
+
+The first objective of `AP1`, `AP3` and `AP4` is a sum of fourth powers, one
+for each variable. It is strictly convex, and its Hessian is singular wherever
+one of these terms vanishes.
 
 ## Mathematical formulations
 

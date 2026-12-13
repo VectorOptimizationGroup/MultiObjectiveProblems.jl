@@ -21,7 +21,9 @@ specification.
 
 An analytical Jacobian and objective Hessians are registered. The
 catalog metadata classifies all three objectives as strictly convex
-(`:strictly_convex`).
+(`:strictly_convex`). The Hessian of ``f_1`` is singular where a term
+``(x_i-i)^4`` vanishes, which in the box happens where ``x_1 = 1`` or
+``x_2 = 2``.
 
 ## Mathematical formulation
 

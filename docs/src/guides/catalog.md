@@ -159,9 +159,18 @@ The family documentation gives the constructor syntax and admissible
 parameter values for each candidate. A dimension category alone does not
 specify which sizes are valid.
 
+The strict-convexity filters use the mathematical definition, applied to each
+objective of the default instance on the registered box, or on the whole space
+when the problem registers no bounds. An objective marked strictly convex can
+have a singular Hessian at some points, as ``x \mapsto x^4`` does at zero, or
+no Hessian at all, so the mark is not a guarantee of positive definite
+Hessians. An objective marked not strictly convex may still be convex.
+
 Metadata availability also affects the selection of an experimental set.
-For example, a strict-convexity query excludes problems whose
-`meta.strict_convexity` is `nothing`, even when requesting `false`. Such an
-exclusion reflects unavailable information, rather than evidence about the
-objectives' convexity. See [`filter_problems`](@ref) for the precise predicates
-and [`ProblemMeta`](@ref MultiObjectiveProblems.ProblemMeta) for the metadata representation.
+A strict-convexity query excludes problems whose `meta.strict_convexity` is
+`nothing`, even when requesting `false`. Such an exclusion reflects unavailable
+information, rather than evidence about the objectives' convexity. Every
+problem in the current catalog has this information. See
+[`filter_problems`](@ref) for the precise predicates and
+[`ProblemMeta`](@ref MultiObjectiveProblems.ProblemMeta) for the definition and
+the metadata representation.

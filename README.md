@@ -72,7 +72,7 @@ replace the version with the one you used:
   title        = {{MultiObjectiveProblems.jl}},
   year         = {2026},
   howpublished = {\url{https://github.com/VectorOptimizationGroup/MultiObjectiveProblems.jl}},
-  note         = {Julia package, version 0.1.1, MIT license}
+  note         = {Julia package, version 0.1.2, MIT license}
 }
 ```
 

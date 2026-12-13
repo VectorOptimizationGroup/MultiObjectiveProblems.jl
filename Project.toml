@@ -1,6 +1,6 @@
 name = "MultiObjectiveProblems"
 uuid = "a5b80fa4-7d73-4f2e-b7b1-8d4a9c5c7c4d"
-version = "0.1.1"
+version = "0.1.2"
 authors = [
     "Leandro da Fonseca Prudente",
     "Danilo Rodrigues de Souza",

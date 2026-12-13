@@ -7,81 +7,25 @@ and releases follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.1.2] - 2026-12-13
+
 ### Added
 
-- Analytical objective Hessians for `MGH9`, `MGH16`, `MGH26` and `MGH33`;
-  `filter_problems(has_hessian = true)` includes them.
-- Analytical objective Hessians for `ZDT1`, `ZDT2`, `ZDT3`, `ZDT4` and `ZDT6`;
-  `filter_problems(has_hessian = true)` includes them. As with the Jacobian,
-  the second Hessian row throws a `DomainError` at `x[1] == 0` (`ZDT1`,
-  `ZDT3`, `ZDT4`) and where `x[2:end]` sums to zero (`ZDT6`).
-- Analytical objective Hessians for `BK1`; `filter_problems(has_hessian = true)`
-  includes it.
-- Analytical objective Hessians for `FF1`; `filter_problems(has_hessian = true)`
-  includes it.
-- Analytical objective Hessians for `Far1`; `filter_problems(has_hessian = true)`
-  includes it.
-- Analytical objective Hessians for `IKK1`; `filter_problems(has_hessian = true)`
-  includes it.
-- Analytical objective Hessians for `SP1`; `filter_problems(has_hessian = true)`
-  includes it.
-- Analytical objective Hessians for `VU1` and `VU2`;
-  `filter_problems(has_hessian = true)` includes them.
-- Analytical objective Hessians for `MHHM1` and `MHHM2`;
-  `filter_problems(has_hessian = true)` includes them.
-- Analytical objective Hessians for `LTDZ1`; `filter_problems(has_hessian = true)`
-  includes it.
-- Analytical objective Hessians for `Hil1`; `filter_problems(has_hessian = true)`
-  includes it.
-- Analytical objective Hessians for `KW2`; `filter_problems(has_hessian = true)`
-  includes it.
-- Analytical objective Hessians for `PNR`; `filter_problems(has_hessian = true)`
-  includes it.
-- Analytical objective Hessians for `SSFYY2`; `filter_problems(has_hessian = true)`
-  includes it.
-- Analytical objective Hessians for `TKLY1`; `filter_problems(has_hessian = true)`
-  includes it.
-- Analytical objective Hessians for `MLF1` and `MLF2`;
-  `filter_problems(has_hessian = true)` includes them.
-- Analytical objective Hessians for `MMR1`, `MMR2`, `MMR3` and `MMR4`;
-  `filter_problems(has_hessian = true)` includes them.
-- Analytical objective Hessians for `SK1` and `SK2`;
-  `filter_problems(has_hessian = true)` includes them.
-- Analytical objective Hessians for `SLCDT1` and `SLCDT2`;
-  `filter_problems(has_hessian = true)` includes them.
-- Analytical objective Hessians for `MOP2`, `MOP3`, `MOP5`, `MOP6` and `MOP7`;
-  `filter_problems(has_hessian = true)` includes them.
-- Analytical objective Hessians for `Toi4`, `Toi8`, `Toi9` and `Toi10`;
-  `filter_problems(has_hessian = true)` includes them.
-- Analytical objective Hessians for `FDS`; `filter_problems(has_hessian = true)`
-  includes it.
-- Analytical objective Hessians for `ZLT1`; `filter_problems(has_hessian = true)`
-  includes it.
-- Analytical objective Hessians for `IM1`; `filter_problems(has_hessian = true)`
-  includes it.
-- Analytical objective Hessians for `SD`; `filter_problems(has_hessian = true)`
-  includes it.
-- Analytical objective Hessians for `Lov1`, `Lov2`, `Lov3`, `Lov4`, `Lov5` and
-  `Lov6`; `filter_problems(has_hessian = true)` includes them.
-- Analytical objective Hessians for `DGO0`, `DGO1` and `DGO2`;
-  `filter_problems(has_hessian = true)` includes them. The second Hessian row
-  of `DGO2` throws a `DomainError` at `abs(x[1]) == 9`.
-- Analytical objective Hessians for `FA1`; `filter_problems(has_hessian = true)`
-  includes it. As with the Jacobian, Hessian rows 2 and 3 throw a `DomainError`
-  at `x[1] == 0`.
-- Analytical objective Hessians for `JOS1` and `JOS4`;
-  `filter_problems(has_hessian = true)` includes them. As with the Jacobian,
-  the second Hessian row of `JOS4` throws a `DomainError` at `x[1] == 0`.
-- Analytical objective Hessians for `LE1`; `filter_problems(has_hessian = true)`
-  includes it. As with the Jacobian, Hessian row 1 throws a `DomainError` at
-  `x == [0, 0]` and row 2 at `x == [0.5, 0.5]`.
-- Analytical objective Hessians for `QV1`; `filter_problems(has_hessian = true)`
-  includes it. As with the Jacobian, Hessian row 1 throws a `DomainError` at
-  `x == zeros(nvar)` and row 2 at `x == fill(1.5, nvar)`.
-- Analytical objective Hessians for `DTLZ1`, `DTLZ2`, `DTLZ3`, `DTLZ4` and
-  `DTLZ5`; `filter_problems(has_hessian = true)` includes them. In `DTLZ4` with
-  `alpha < 2`, a Hessian row throws a `DomainError` at `x[a] == 0` where the
-  second derivative of its factor in `x[a]` diverges (see the family page).
+- Analytical objective Hessians for every problem in the catalog except `AAS1`
+  and `AAS2` (66 new problems; 71 of 73 now register one), so
+  `filter_problems(has_hessian = false)` returns only `AAS1` and `AAS2`. Each
+  was checked against `BigFloat` finite differences and automatic
+  differentiation. Where a second derivative diverges, the Hessian row throws a
+  `DomainError`:
+  - `ZDT1`, `ZDT3`, `ZDT4`: row 2 at `x[1] == 0`; `ZDT6`: row 2 where
+    `x[2:end]` sums to zero.
+  - `DGO2`: row 2 at `abs(x[1]) == 9`.
+  - `FA1`: rows 2 and 3 at `x[1] == 0`.
+  - `JOS4`: row 2 at `x[1] == 0`.
+  - `LE1`: row 1 at `x == [0, 0]`, row 2 at `x == [0.5, 0.5]`.
+  - `QV1`: row 1 at `x == zeros(nvar)`, row 2 at `x == fill(1.5, nvar)`.
+  - `DTLZ4` with `alpha < 2`: a row at `x[a] == 0` where the second derivative
+    of its factor in `x[a]` diverges (see the family page).
 
 ### Changed
 
@@ -168,6 +112,7 @@ and releases follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Exported problem type `MultiObjectiveProblem`, returned by every benchmark
   constructor, and metadata type `ProblemMeta`.
 
-[Unreleased]: https://github.com/VectorOptimizationGroup/MultiObjectiveProblems.jl/compare/v0.1.1...HEAD
+[Unreleased]: https://github.com/VectorOptimizationGroup/MultiObjectiveProblems.jl/compare/v0.1.2...HEAD
+[0.1.2]: https://github.com/VectorOptimizationGroup/MultiObjectiveProblems.jl/compare/v0.1.1...v0.1.2
 [0.1.1]: https://github.com/VectorOptimizationGroup/MultiObjectiveProblems.jl/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/VectorOptimizationGroup/MultiObjectiveProblems.jl/releases/tag/v0.1.0

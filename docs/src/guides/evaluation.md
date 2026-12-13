@@ -52,15 +52,17 @@ Constrained benchmarks expose the same pattern through `eval_c`,
 
 ## Registered analytical derivatives
 
-Analytical Jacobians and Hessians are available only when a benchmark
-registers them. [`ProblemMeta`](@ref MultiObjectiveProblems.ProblemMeta) records the
+Every benchmark registers an analytical objective Jacobian, and every one
+except `AAS1` and `AAS2` registers analytical objective Hessians.
+[`ProblemMeta`](@ref MultiObjectiveProblems.ProblemMeta) records the
 registration and [`filter_problems`](@ref) queries it, so derivative support
-can be checked before any instance is constructed. The AAS problems register
-Jacobians but no Hessians:
+can be checked before any instance is constructed:
 
 ```jldoctest evaluation_workflow
-julia> filter_problems(name_pattern = r"^AAS", has_hessian = true)
-String[]
+julia> filter_problems(has_hessian = false)
+2-element Vector{String}:
+ "AAS1"
+ "AAS2"
 
 julia> META["AAS1"].has_hessian
 false
@@ -190,4 +192,6 @@ same type, so a buffer allocated for `Float64` cannot be reused for a
 Registration means that an analytical evaluator is provided; it does not
 assert differentiability at every boundary point of the benchmark domain.
 Family pages document restrictions, and an evaluator may throw a `DomainError`
-at a point where the requested derivative is undefined.
+at a point where the requested derivative is undefined or diverges (for
+example, row 2 of the `ZDT1` Jacobian and Hessian at `x[1] == 0`) instead of
+returning `Inf` or `NaN`.

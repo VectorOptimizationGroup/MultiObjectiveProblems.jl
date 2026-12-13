@@ -3,4 +3,5 @@ AAS2_meta = ProblemMeta(
     name = "AAS2",
     has_bounds = true,
     has_jacobian = true,
+    strict_convexity = [:strictly_convex, :strictly_convex],
 )

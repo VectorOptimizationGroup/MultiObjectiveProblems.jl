@@ -4,5 +4,5 @@ AP1_meta = ProblemMeta(
     has_bounds = true,
     has_jacobian = true,
     has_hessian = true,
-    strict_convexity = [:not_strictly_convex, :strictly_convex, :strictly_convex],
+    strict_convexity = [:strictly_convex, :strictly_convex, :strictly_convex],
 )

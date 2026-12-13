@@ -25,4 +25,3 @@ Manifest.toml
 
 # *.f90
 # Hessian battery outputs (FEAT-001)
-dev/hessian-battery/results/

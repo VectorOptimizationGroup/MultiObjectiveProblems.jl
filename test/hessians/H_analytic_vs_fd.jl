@@ -24,8 +24,8 @@ function grid_points(prob::MultiObjectiveProblem)
 end
 
 # This check is light: it catches regressions. The heavy verification (every
-# objective, every allowed dimension, faces, vertices and singular sets) is the
-# battery in `dev/hessian-battery/`. Its cost is bounded by a general rule, not
+# objective, every allowed dimension, faces, vertices and singular sets) was
+# done outside the repository (see docs/src/guides/derivatives.md). Its cost is bounded by a general rule, not
 # by problem: the extended-precision difference takes O(nvar²) objective
 # evaluations in `BigFloat` per objective, so it is computed for every objective
 # when `nobj <= 3`, and otherwise for the first, the middle and the last.

@@ -25,6 +25,7 @@ makedocs(
         "Guides" => [
             "Evaluation and Derivatives" => "guides/evaluation.md",
             "Catalog and Metadata" => "guides/catalog.md",
+            "Derivatives: Origin and Verification" => "guides/derivatives.md",
         ],
         "Problem Families" => [
             "Overview" => "problems/index.md",

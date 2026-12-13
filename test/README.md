@@ -96,10 +96,12 @@ O(n²) objective evaluations per objective, is compared for every objective when
 rule, never a list of problems). The other objectives, other points and
 dimensions, faces, vertices and singular sets are left to the battery below.
 
-## Bateria local
+## Heavy verification
 
-The CI checks above are deliberately light. The heavy verification of the
-registered Hessians — `BigFloat` finite differences, automatic differentiation
-on a generated copy of `src/`, faces, vertices and singular sets, every allowed
-dimension — lives in [`dev/hessian-battery/`](../dev/hessian-battery/README.md),
-outside `Pkg.test()` and CI, and normally runs on a remote machine.
+The CI checks above are deliberately light: they catch regressions. The heavy
+verification done once when the Hessians were registered (`BigFloat` finite
+differences, automatic differentiation, faces, vertices and singular sets,
+every allowed dimension) ran outside `Pkg.test()` and CI and is not part of
+the repository; the documentation page
+[Derivatives: Origin and Verification](../docs/src/guides/derivatives.md)
+describes it.

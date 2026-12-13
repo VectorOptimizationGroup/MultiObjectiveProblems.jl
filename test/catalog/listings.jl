@@ -88,6 +88,8 @@ using MultiObjectiveProblems
           ["DD1", "FF1", "Hil1", "Lov1", "Lov2", "Lov3", "Lov4", "Lov5",
            "MLF2", "PNR", "SK1", "SK2", "SP1", "SSFYY2"]
     @test filter_problems(has_constraint_jacobian=true) == ["DD1"]
+    @test filter_problems(has_jacobian=false) == String[]
+    @test filter_problems(has_hessian=false) == ["AAS1", "AAS2"]
     @test filter_problems(has_constraint_hessian=true) == ["DD1"]
 
     recommended = (

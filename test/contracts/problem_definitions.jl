@@ -1,4 +1,5 @@
 using Test
+using Random
 using MultiObjectiveProblems
 using .TestUtils
 
@@ -99,6 +100,30 @@ function _test_default_metadata(@nospecialize(prob), meta)
     end
 end
 
+# `:strictly_convex` is the mathematical property on the registered box, or on
+# the whole space without bounds (see `ProblemMeta`). It does not require a
+# registered or positive definite Hessian, so the check uses the definition:
+# strict midpoint convexity on random pairs of the box of `recommended_bounds`,
+# which is the registered box when there is one. `BigFloat` keeps the gap of the
+# nearly linear AAS objectives above rounding. This is a necessary condition:
+# it catches a wrong `:strictly_convex`, not a wrong `:not_strictly_convex`.
+function _test_strict_convexity_marks(@nospecialize(prob), meta; pairs = 20)
+    isnothing(meta.strict_convexity) && return
+    lower, upper = recommended_bounds(prob)
+    rng = Random.MersenneTwister(17)
+    draw() = BigFloat[lower[j] + rand(rng) * (upper[j] - lower[j]) for j in 1:prob.nvar]
+    for i in 1:prob.nobj
+        meta.strict_convexity[i] === :strictly_convex || continue
+        strict = true
+        for _ in 1:pairs
+            x, y = draw(), draw()
+            midpoint = (x .+ y) ./ 2
+            strict &= eval_f(prob, midpoint, i) < (eval_f(prob, x, i) + eval_f(prob, y, i)) / 2
+        end
+        @test strict
+    end
+end
+
 # Problems of the families selected by `MO_FAMILIES` (all by default).
 @testset "Problem definition contracts" begin
     for name in TestUtils.selected_problems()
@@ -111,6 +136,7 @@ end
             prob = getfield(MultiObjectiveProblems, Symbol(name))()
             _test_problem_shape(prob)
             _test_default_metadata(prob, meta)
+            _test_strict_convexity_marks(prob, meta)
         end
     end
 

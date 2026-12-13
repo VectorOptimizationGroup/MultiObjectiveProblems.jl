@@ -24,3 +24,23 @@ end
         @test ok
     end
 end
+
+# Each SLCDT2 objective is a fourth power in `x[i]` plus squares in the other
+# variables: strictly convex, marked `:strictly_convex`, with a Hessian that is
+# singular on the face of the box where the fourth power vanishes.
+@testset "SLCDT2 strictly convex with a singular Hessian" begin
+    prob = SLCDT2()
+    @test META["SLCDT2"].strict_convexity == fill(:strictly_convex, 3)
+    for (i, face) in ((1, 1.0), (2, -1.0), (3, 1.0))
+        x = fill(0.25, prob.nvar)
+        x[i] = face
+        H = eval_hessian_row(prob, x, i)
+        @test H[i, i] == 0
+        @test all(H[j, j] == 2 for j in 1:prob.nvar if j != i)
+        step = zeros(prob.nvar)
+        step[i] = 0.5
+        y = x .- sign(face) .* 2 .* step
+        @test eval_f(prob, x .- sign(face) .* step, i) <
+              (eval_f(prob, x, i) + eval_f(prob, y, i)) / 2
+    end
+end

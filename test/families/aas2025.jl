@@ -79,3 +79,21 @@ end
     @test eval_jacobian_row(AAS2(), [-1.2, 0.8], 2) == [0.0, 0.0]
     @test eval_jacobian_row(AAS1(), Float32[0, 0], 2) == Float32[0, 0]
 end
+
+# Every AAS objective is strictly convex, so it is marked `:strictly_convex`
+# although no Hessian is registered: the mark does not depend on one. The pairs
+# below straddle a kink of the `p`-norm objectives, where no Hessian exists.
+@testset "Strictly convex without a Hessian" begin
+    for (prob, i, x, y) in (
+        (AAS1(), 2, [-0.5, 0.5], [0.5, -0.5]),
+        (AAS2(), 1, [1.0, -1.5], [2.0, -0.5]),
+        (AAS2(), 2, [-1.7, 0.3], [-0.7, 1.3]),
+    )
+        meta = META[prob.name]
+        @test !meta.has_hessian
+        @test meta.strict_convexity == fill(:strictly_convex, 2)
+        xb, yb = BigFloat.(x), BigFloat.(y)
+        @test eval_f(prob, (xb .+ yb) ./ 2, i) <
+              (eval_f(prob, xb, i) + eval_f(prob, yb, i)) / 2
+    end
+end

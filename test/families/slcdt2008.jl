@@ -44,3 +44,78 @@ end
               (eval_f(prob, x, i) + eval_f(prob, y, i)) / 2
     end
 end
+
+# `SLCDT2` is built by `_slc_problem`, shared with `SLC2`. Its objectives,
+# Jacobian and Hessians must stay bit for bit those of the explicit
+# implementation below (the one before the shared construction), in each
+# floating-point type.
+module SLCDT2Reference
+f(x::AbstractVector{T}, i) where {T} = begin
+    a(j) = i == 1 ? one(T) : i == 2 ? -one(T) : (isodd(j) ? one(T) : -one(T))
+    if i == 1
+        s = (x[1] - one(T))^4
+        for j in 2:10
+            s += (x[j] - one(T))^2
+        end
+    elseif i == 2
+        s = (x[2] + one(T))^4
+        for j in 1:10
+            j != 2 && (s += (x[j] + one(T))^2)
+        end
+    else
+        s = (x[3] - one(T))^4
+        for j in 1:10
+            j != 3 && (s += (x[j] - a(j))^2)
+        end
+    end
+    s
+end
+grad(x::AbstractVector{T}, i) where {T} = [begin
+        c = i == 1 ? one(T) : i == 2 ? -one(T) : (isodd(j) ? one(T) : -one(T))
+        i == 2 ? (j == i ? T(4) * (x[j] + one(T))^3 : T(2) * (x[j] + one(T))) :
+                 (j == i ? T(4) * (x[j] - c)^3 : T(2) * (x[j] - c))
+    end for j in 1:10]
+hess(x::AbstractVector{T}, i) where {T} = begin
+    H = zeros(T, 10, 10)
+    for j in 1:10
+        H[j, j] = T(2)
+    end
+    H[i, i] = i == 2 ? T(12) * (x[i] + one(T))^2 : T(12) * (x[i] - one(T))^2
+    H
+end
+end
+
+@testset "SLCDT2 unchanged by the shared construction" begin
+    prob = SLCDT2()
+    @test (prob.nvar, prob.nobj, prob.name) == (10, 3, "SLCDT2")
+    @test prob.bounds == (fill(-1.0, 10), fill(1.0, 10))
+    rng = Random.MersenneTwister(2008)
+    for T in (Float32, Float64, BigFloat), trial in 1:20
+        x = T.(2 .* rand(rng, 10) .- 1)
+        trial == 1 && (x[1:3] .= T[1, -1, 1])   # the singular faces
+        trial == 2 && (x .= T.(-one(T)))
+        for i in 1:3
+            @test eval_f(prob, x, i) == SLCDT2Reference.f(x, i)
+            @test eval_jacobian_row(prob, x, i) == SLCDT2Reference.grad(x, i)
+            @test eval_hessian_row(prob, x, i) == SLCDT2Reference.hess(x, i)
+        end
+    end
+end
+
+# A change to the shared construction selects only this family in CI, so the
+# derivatives of `SLC2` are checked here too.
+@testset "SLC2 through the shared construction" begin
+    for n in (2, 3, 10)
+        prob = SLC2(nvar = n)
+        x = [0.1 * mod(7j, 11) - 0.4 for j in 1:n]
+        ok, _ = TestUtils.check_jacobian(y -> eval_f(prob, y), y -> eval_jacobian(prob, y), x)
+        @test ok
+        for i in 1:2
+            ok, _ = TestUtils.check_hessian(y -> eval_f(prob, y, i), eval_hessian_row(prob, x, i), x)
+            @test ok
+        end
+    end
+    # The two objectives of `SLC2` with ten variables are the first two of `SLCDT2`.
+    x = [0.3, -0.8, 0.15, 0.55, -0.2, 0.7, -0.45, 0.05, 0.9, -0.6]
+    @test eval_f(SLC2(), x) == eval_f(SLCDT2(), x)[1:2]
+end

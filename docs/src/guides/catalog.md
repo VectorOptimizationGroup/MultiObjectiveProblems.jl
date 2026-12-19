@@ -95,6 +95,27 @@ default remains 30 variables. Once constructed, each instance has fixed
 `nvar` and `nobj` fields. Continue with [Evaluation and Derivatives](@ref) to
 evaluate the chosen instance.
 
+## Construct a problem by name
+
+[`get_problem`](@ref) constructs a problem from its catalog name, passing any
+keyword arguments to the constructor. It also accepts the aliases listed in
+[`ALIASES`](@ref MultiObjectiveProblems.ALIASES): names under which other
+sources refer to a catalog problem, possibly with other dimensions. Aliases
+have no entry in `META`, so the catalog listings count each problem once.
+
+```jldoctest catalog_workflow
+julia> get_problem("ZDT1"; nvar = 10).nvar
+10
+
+julia> mmr5 = get_problem("MMR5");
+
+julia> (mmr5.name, mmr5.nvar)
+("QV1", 100)
+
+julia> "MMR5" in get_problem_names()
+false
+```
+
 ## Obtain a box for an initial point
 
 [`recommended_bounds`](@ref) returns a finite box that can be used to define a

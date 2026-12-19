@@ -35,7 +35,7 @@ export eval_constraint_hessian_row, eval_constraint_hessian_row!
 
 # Catalog and metadata API
 export META
-export get_problem_names, filter_problems, recommended_bounds
+export get_problem, get_problem_names, filter_problems, recommended_bounds
 export AbstractDimensionSpec, FixedDimension, VariableNvar, VariableNobj
 export IndependentDimension, ParametricDimension, CoupledDimension
 export default_nvar, default_nobj
@@ -68,6 +68,7 @@ export PNR
 export QV1
 export SD
 export SK1, SK2
+export SLC1, SLC2
 export SLCDT1, SLCDT2
 export SP1
 export SSFYY2

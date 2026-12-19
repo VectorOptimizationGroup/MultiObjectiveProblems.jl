@@ -77,17 +77,18 @@ using MultiObjectiveProblems
     @test strict_any == [
         "AAS1", "AAS2", "AP1", "AP2", "AP3", "AP4", "BK1", "DD1", "DGO0", "DGO2",
         "FDS", "JOS1", "Lov1", "Lov3", "Lov4", "MHHM1", "MHHM2", "MOP3", "MOP5",
-        "MOP7", "PNR", "SD", "SK2", "SLCDT2", "SP1", "SSFYY2", "VU1", "ZLT1",
+        "MOP7", "PNR", "SD", "SK2", "SLC2", "SLCDT2", "SP1", "SSFYY2", "VU1",
+        "ZLT1",
     ]
     @test strict_all == [
         "AAS1", "AAS2", "AP1", "AP2", "AP4", "BK1", "DGO0", "DGO2", "FDS", "JOS1",
-        "Lov1", "MHHM1", "MHHM2", "MOP7", "SLCDT2", "SP1", "ZLT1",
+        "Lov1", "MHHM1", "MHHM2", "MOP7", "SLC2", "SLCDT2", "SP1", "ZLT1",
     ]
     @test length(strict_none) == length(META) - length(strict_any)
 
     expected_parametric = Set(["DTLZ1", "DTLZ2", "DTLZ3", "DTLZ4", "DTLZ5"])
     expected_coupled = Set(["MGH26", "Toi8", "Toi9", "Toi10"])
-    expected_variable = Set(["FDS", "JOS1", "JOS4", "MOP2", "QV1",
+    expected_variable = Set(["FDS", "JOS1", "JOS4", "MOP2", "QV1", "SLC2",
                              "ZDT1", "ZDT2", "ZDT3", "ZDT4", "ZDT6"])
     @test Set(filter_problems(dimension_type=ParametricDimension)) == expected_parametric
     @test Set(filter_problems(dimension_type=CoupledDimension)) == expected_coupled
@@ -101,7 +102,7 @@ using MultiObjectiveProblems
     @test filter_problems(min_con_ineq=1) == ["DD1"]
     @test filter_problems(has_bounds=false) ==
           ["DD1", "FF1", "Hil1", "Lov1", "Lov2", "Lov3", "Lov4", "Lov5",
-           "MLF2", "PNR", "SK1", "SK2", "SP1", "SSFYY2"]
+           "MLF2", "PNR", "SK1", "SK2", "SLC2", "SP1", "SSFYY2"]
     @test filter_problems(has_constraint_jacobian=true) == ["DD1"]
     @test filter_problems(has_jacobian=false) == String[]
     @test filter_problems(has_hessian=false) == ["AAS1", "AAS2"]
@@ -120,6 +121,7 @@ using MultiObjectiveProblems
         ("PNR", -2.0, 2.0, 2),
         ("SK1", -100.0, 100.0, 1),
         ("SK2", -10.0, 10.0, 4),
+        ("SLC2", -100.0, 100.0, 10),
         ("SP1", -100.0, 100.0, 2),
         ("SSFYY2", -100.0, 100.0, 1),
     )
@@ -145,6 +147,8 @@ using MultiObjectiveProblems
     unbounded_lower[1] = 99.0
     unbounded_upper[1] = -99.0
     @test recommended_bounds(Hil1()) == (zeros(2), ones(2))
+    # A recommended box applies to every variable, also at non-default dimensions.
+    @test recommended_bounds(SLC2(nvar = 100)) == (fill(-100.0, 100), fill(100.0, 100))
 
     @test META["AAS1"].strict_convexity == fill(:strictly_convex, 2)
     @test META["AAS2"].strict_convexity == fill(:strictly_convex, 2)

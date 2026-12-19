@@ -55,6 +55,7 @@ makedocs(
             "QV" => "problems/qv.md",
             "SD" => "problems/sd.md",
             "SK" => "problems/sk.md",
+            "SLC" => "problems/slc.md",
             "SLCDT" => "problems/slcdt.md",
             "SP" => "problems/sp.md",
             "SSFYY" => "problems/ssfyy.md",

@@ -6,6 +6,13 @@ multiobjective genetic algorithm with applications to wing design"
 [QV1998](@cite). Huband et al. later reproduced the same formulation and
 parameter domain under the `QV1` name [Huband2006](@cite).
 
+!!! note "MMR5"
+    Test 5 of Miglierina, Molho, and Recchioni [MMR2008](@cite), named `MMR5`
+    in later papers, has the objectives of `QV1` with ``n = 100`` and the box
+    ``[-5,5]^{100}``. The catalog has no separate entry for it: the alias
+    `"MMR5"` of [`get_problem`](@ref) returns `QV1(nvar = 100)`, whose bounds
+    are those of `QV1`. See also the [MMR family](mmr.md).
+
 ## Overview
 
 `QV1(; nvar)` requires `nvar >= 1` and has `nobj = 2`. The default

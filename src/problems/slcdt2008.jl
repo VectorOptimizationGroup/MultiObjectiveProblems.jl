@@ -90,107 +90,61 @@ Hessians are registered.
 function SLCDT2()
     meta = META["SLCDT2"]
     n = default_nvar(meta)
-    m = default_nobj(meta)
+    return _slc_problem(meta.name, n, Val(3), (fill(-1.0, n), fill(1.0, n)))
+end
 
-    f1 = function (x::AbstractVector{T}) where {T <: AbstractFloat}
-        s = (x[1] - one(T))^4
-        @inbounds for i in 2:n
-            s += (x[i] - one(T))^2
-        end
-        return s
-    end
+# Construction shared by `SLCDT2` (m = 3) and `SLC2` (m = 2, `src/problems/slc2010.jl`):
+# for i = 1, ..., m,
+#     f_i(x) = sum_{j != i} (x_j - a^i_j)^2 + (x_i - a^i_i)^4,
+# with a^1 = (1, 1, ...), a^2 = (-1, -1, ...) and a^3 = (1, -1, 1, -1, ...).
+# The family test of `slcdt2008` also covers `SLC2`, since a change here only
+# selects that family in CI.
+@inline function _slc_target(::Type{T}, i::Int, j::Int) where {T <: AbstractFloat}
+    i == 1 && return one(T)
+    i == 2 && return -one(T)
+    return isodd(j) ? one(T) : -one(T)
+end
 
-    f2 = function (x::AbstractVector{T}) where {T <: AbstractFloat}
-        s = (x[2] + one(T))^4
-        @inbounds for i in 1:n
-            if i != 2
-                s += (x[i] + one(T))^2
+function _slc_objective(i::Int, n::Int)
+    return function (x::AbstractVector{T}) where {T <: AbstractFloat}
+        s = (x[i] - _slc_target(T, i, i))^4
+        @inbounds for j in 1:n
+            if j != i
+                s += (x[j] - _slc_target(T, i, j))^2
             end
         end
         return s
     end
+end
 
-    f3 = function (x::AbstractVector{T}) where {T <: AbstractFloat}
-        s = (x[3] - one(T))^4
-        @inbounds for i in 1:n
-            if i != 3
-                alt = isodd(i) ? one(T) : -one(T)
-                s += (x[i] - alt)^2
-            end
-        end
-        return s
-    end
-
-    df1_dx = function (grad::AbstractVector{T}, x::AbstractVector{T}) where {T <: AbstractFloat}
-        grad[1] = T(4) * (x[1] - one(T))^3
-        @inbounds for i in 2:n
-            grad[i] = T(2) * (x[i] - one(T))
+function _slc_gradient(i::Int, n::Int)
+    return function (grad::AbstractVector{T}, x::AbstractVector{T}) where {T <: AbstractFloat}
+        @inbounds for j in 1:n
+            y = x[j] - _slc_target(T, i, j)
+            grad[j] = j == i ? T(4) * y^3 : T(2) * y
         end
         return grad
     end
+end
 
-    df2_dx = function (grad::AbstractVector{T}, x::AbstractVector{T}) where {T <: AbstractFloat}
-        @inbounds for i in 1:n
-            if i == 2
-                grad[i] = T(4) * (x[i] + one(T))^3
-            else
-                grad[i] = T(2) * (x[i] + one(T))
-            end
-        end
-        return grad
-    end
-
-    df3_dx = function (grad::AbstractVector{T}, x::AbstractVector{T}) where {T <: AbstractFloat}
-        @inbounds for i in 1:n
-            if i == 3
-                grad[i] = T(4) * (x[i] - one(T))^3
-            else
-                alt = isodd(i) ? one(T) : -one(T)
-                grad[i] = T(2) * (x[i] - alt)
-            end
-        end
-        return grad
-    end
-
-    # The objectives are separable: diagonal Hessians.
-    d2f1_dx2 = function (H::AbstractMatrix{T}, x::AbstractVector{T}) where {T <: AbstractFloat}
+# The objectives are separable: diagonal Hessians.
+function _slc_hessian(i::Int, n::Int)
+    return function (H::AbstractMatrix{T}, x::AbstractVector{T}) where {T <: AbstractFloat}
         fill!(H, zero(T))
-        H[1, 1] = T(12) * (x[1] - one(T))^2
-        @inbounds for i in 2:n
-            H[i, i] = T(2)
+        @inbounds for j in 1:n
+            H[j, j] = T(2)
         end
+        H[i, i] = T(12) * (x[i] - _slc_target(T, i, i))^2
         return H
     end
+end
 
-    d2f2_dx2 = function (H::AbstractMatrix{T}, x::AbstractVector{T}) where {T <: AbstractFloat}
-        fill!(H, zero(T))
-        @inbounds for i in 1:n
-            if i == 2
-                H[i, i] = T(12) * (x[i] + one(T))^2
-            else
-                H[i, i] = T(2)
-            end
-        end
-        return H
-    end
-
-    d2f3_dx2 = function (H::AbstractMatrix{T}, x::AbstractVector{T}) where {T <: AbstractFloat}
-        fill!(H, zero(T))
-        @inbounds for i in 1:n
-            if i == 3
-                H[i, i] = T(12) * (x[i] - one(T))^2
-            else
-                H[i, i] = T(2)
-            end
-        end
-        return H
-    end
-
+function _slc_problem(name::AbstractString, n::Int, ::Val{M}, bounds) where {M}
     return MultiObjectiveProblem(
-        n, m, (f1, f2, f3);
-        name = meta.name,
-        bounds = (fill(-1.0, n), fill(1.0, n)),
-        jacobian = (df1_dx, df2_dx, df3_dx),
-        hessian = (d2f1_dx2, d2f2_dx2, d2f3_dx2),
+        n, M, ntuple(i -> _slc_objective(i, n), Val(M));
+        name = name,
+        bounds = bounds,
+        jacobian = ntuple(i -> _slc_gradient(i, n), Val(M)),
+        hessian = ntuple(i -> _slc_hessian(i, n), Val(M)),
     )
 end

@@ -86,6 +86,10 @@ derivatives when implemented.
   test cases by K. Socha and M. Kisiel-Dorohinicki [SK2002](@cite), including
   the corrected `SK1` formulation cataloged by Huband et al.
   [Huband2006](@cite), with documented minimization conventions.
+- [Schütze–Lara–Coello Coello (SLC)](@ref): Examples 1 and 2 of the technical
+  report of Oliver Schütze, Adriana Lara, and Carlos A. Coello Coello
+  [SLC2010](@cite): the alias `SLC1` of `SLCDT1` and one variable-dimension,
+  two-objective problem, `SLC2`.
 - [Schütze–Laumanns–Coello Coello–Dellnitz–Talbi (SLCDT)](@ref): two
   fixed-dimension problems from Oliver Schütze, Marco Laumanns, Carlos A.
   Coello Coello, Michael Dellnitz, and El-Ghazali Talbi [SLCDT2008](@cite),

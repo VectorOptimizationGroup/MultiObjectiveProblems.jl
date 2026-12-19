@@ -7,8 +7,34 @@ and releases follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Added
+
+- SLC family (`src/problems/slc2010.jl`), from Examples 1 and 2 of Schütze,
+  Lara, and Coello Coello, technical report TR-OS-2010-01 (2010):
+  - `SLC2(; nvar = 10)`: two objectives, `nvar >= 2`, no registered bounds;
+    `recommended_bounds` returns `[-100, 100]^nvar`. Analytical Jacobian and
+    objective Hessians; both objectives `:strictly_convex`, so it is also
+    returned by `filter_problems` with `any_strictly_convex = true` or
+    `all_strictly_convex = true` (counts below, before `SLC2`). The catalog now
+    has 74 problems.
+  - `SLC1(; lambda = 0.85)`: alias of `SLCDT1(; lambda)`, without an entry of
+    its own in `META`.
+- `get_problem(name; kwargs...)` constructs a problem from its catalog name
+  or from an alias, passing `kwargs` to the constructor.
+- `MultiObjectiveProblems.ALIASES`: aliases of catalog problems, resolved by
+  `get_problem` and `recommended_bounds(name)` and not listed by
+  `get_problem_names` or `filter_problems`: `"SLC1"` → `SLCDT1()`, `"MMR5"` →
+  `QV1(nvar = 100)` (Test 5 of Miglierina, Molho, and Recchioni, 2008), and
+  `"LTDZ"` → `LTDZ1()`.
+
 ### Changed
 
+- `recommended_bounds(prob)` applies a recommended working box to every
+  variable of `prob`, so it also works at non-default dimensions;
+  `recommended_bounds(name)` accepts aliases. Results for the existing
+  problems are unchanged.
+- `SLCDT2` is built by a construction shared with `SLC2`; its values,
+  Jacobian and Hessians are unchanged, bit for bit.
 - Strict-convexity metadata now follows a stated definition, written in the
   docstring of `ProblemMeta`: an objective is marked `:strictly_convex` when it
   is strictly convex, in the mathematical sense, on the registered box of the

@@ -43,6 +43,7 @@ value obtained independently of the implementation).
 | `hessians/H_analytic_vs_fd.jl` | every registered Hessian, lightly (below) | finite differences | selected |
 | `constraints/evaluation.jl` | constraint API | reference value | always |
 | `catalog/listings.jl` | `filter_problems`, `recommended_bounds`, metadata | reference value | always |
+| `catalog/aliases.jl` | the alias table: `get_problem` and `recommended_bounds` resolve aliases, the catalog listings omit them | reference value | always |
 | `selection/family_map.jl` | every problem in exactly one family, every family with a test file, `MO_FAMILIES` parsing, and the CI script's map equal to `FAMILY_OF` | structural | always |
 | `families/<stem>.jl` | one objective value per problem from the family's source; the family's own conventions (sign of maximization objectives, corrected formulas, bounds), dimension keywords, `DomainError` where a derivative row is undefined, kinks | reference value | its family |
 

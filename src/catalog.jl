@@ -30,25 +30,86 @@ function get_problem_names()
     return collect(keys(META))
 end
 
+"""
+    ALIASES
+
+Dictionary mapping each alias of a catalog problem to `(name, kwargs)`: the
+catalog name of the problem and the keyword arguments that its constructor
+receives. Aliases are names under which other sources refer to a catalog
+problem. They are resolved by [`get_problem`](@ref) and
+[`recommended_bounds`](@ref), but they have no entry in `META` and are not
+listed by [`get_problem_names`](@ref) or [`filter_problems`](@ref). Treat the
+dictionary as read-only.
+
+| Alias | Problem |
+|:---|:---|
+| `"LTDZ"` | `LTDZ1()` |
+| `"MMR5"` | `QV1(nvar = 100)` |
+| `"SLC1"` | `SLCDT1()` |
+"""
+const ALIASES = Dict{String, Tuple{String, NamedTuple}}(
+    "LTDZ" => ("LTDZ1", NamedTuple()),
+    "MMR5" => ("QV1", (nvar = 100,)),
+    "SLC1" => ("SLCDT1", NamedTuple()),
+)
+
+"""
+    get_problem(name::AbstractString; kwargs...) -> MultiObjectiveProblem
+
+Construct the problem registered as `name`, passing `kwargs` to its
+constructor.
+
+`name` is a catalog name, as returned by [`get_problem_names`](@ref), or an
+alias listed in [`ALIASES`](@ref MultiObjectiveProblems.ALIASES). An alias
+supplies its own keyword arguments; those given in `kwargs` take precedence.
+The returned problem carries the catalog name, also when it was requested by
+an alias. An `ArgumentError` is thrown for an unknown name.
+
+# Examples
+```julia
+using MultiObjectiveProblems
+
+prob = get_problem("ZDT1"; nvar = 10)
+prob = get_problem("MMR5")            # QV1(nvar = 100)
+prob = get_problem("MMR5"; nvar = 200)
+```
+
+See also [`get_problem_names`](@ref), [`recommended_bounds`](@ref).
+"""
+function get_problem(name::AbstractString; kwargs...)
+    problem_name, alias_kwargs = _resolve_name(name)
+    constructor = getfield(@__MODULE__, Symbol(problem_name))
+    return constructor(; alias_kwargs..., kwargs...)
+end
+
+# Catalog name and constructor keywords for a catalog name or an alias.
+function _resolve_name(name::AbstractString)
+    problem_name = String(name)
+    haskey(META, problem_name) && return (problem_name, NamedTuple())
+    haskey(ALIASES, problem_name) && return ALIASES[problem_name]
+    throw(ArgumentError("Unknown problem name: $problem_name"))
+end
+
 # Finite boxes chosen by the package developers for the catalog problems whose
-# formulation declares no variable bounds. Each entry matches the working box
-# documented on the corresponding family page. None of them is a bound of the
-# problem.
-const _RECOMMENDED_BOUNDS = Dict{String, Tuple{Vector{Float64}, Vector{Float64}}}(
-    "DD1" => (fill(-20.0, 5), fill(20.0, 5)),
-    "FF1" => (fill(-1.0, 2), fill(1.0, 2)),
-    "Hil1" => (fill(0.0, 2), fill(1.0, 2)),
-    "Lov1" => (fill(-10.0, 2), fill(10.0, 2)),
-    "Lov2" => (fill(-0.75, 2), fill(0.75, 2)),
-    "Lov3" => (fill(-1.0, 2), fill(1.0, 2)),
-    "Lov4" => (fill(-20.0, 2), fill(20.0, 2)),
-    "Lov5" => (fill(-2.0, 3), fill(2.0, 3)),
-    "MLF2" => (fill(-100.0, 2), fill(100.0, 2)),
-    "PNR" => (fill(-2.0, 2), fill(2.0, 2)),
-    "SK1" => (fill(-100.0, 1), fill(100.0, 1)),
-    "SK2" => (fill(-10.0, 4), fill(10.0, 4)),
-    "SP1" => (fill(-100.0, 2), fill(100.0, 2)),
-    "SSFYY2" => (fill(-100.0, 1), fill(100.0, 1)),
+# formulation declares no variable bounds, as `(lower, upper)` limits applied
+# to every variable. Each entry matches the working box documented on the
+# corresponding family page. None of them is a bound of the problem.
+const _RECOMMENDED_BOUNDS = Dict{String, Tuple{Float64, Float64}}(
+    "DD1" => (-20.0, 20.0),
+    "FF1" => (-1.0, 1.0),
+    "Hil1" => (0.0, 1.0),
+    "Lov1" => (-10.0, 10.0),
+    "Lov2" => (-0.75, 0.75),
+    "Lov3" => (-1.0, 1.0),
+    "Lov4" => (-20.0, 20.0),
+    "Lov5" => (-2.0, 2.0),
+    "MLF2" => (-100.0, 100.0),
+    "PNR" => (-2.0, 2.0),
+    "SK1" => (-100.0, 100.0),
+    "SK2" => (-10.0, 10.0),
+    "SLC2" => (-100.0, 100.0),
+    "SP1" => (-100.0, 100.0),
+    "SSFYY2" => (-100.0, 100.0),
 )
 
 """
@@ -63,9 +124,11 @@ A recommended box is not part of the problem definition and does not guarantee
 feasibility, well-defined evaluations throughout the box, or proximity to the
 Pareto set.
 
-The `name` method uses the default problem dimensions. The `prob` method returns
-vectors compatible with `prob.nvar`. An `ArgumentError` is thrown when no
-compatible box is available.
+The `name` method accepts a catalog name or an alias (see
+[`get_problem`](@ref)) and uses the dimensions of `get_problem(name)`: the
+default dimensions for a catalog name, and those of the alias otherwise. The
+`prob` method returns vectors compatible with `prob.nvar`. An `ArgumentError`
+is thrown for an unknown name or when no box is available.
 
 # Examples
 ```julia
@@ -77,38 +140,17 @@ lower, upper = recommended_bounds(ZDT1(nvar = 10))
 
 See also [`filter_problems`](@ref), [`MultiObjectiveProblem`](@ref).
 """
-function recommended_bounds(name::AbstractString)
-    problem_name = String(name)
-    haskey(META, problem_name) ||
-        throw(ArgumentError("Unknown problem name: $problem_name"))
-
-    bounds = if META[problem_name].has_bounds
-        getfield(@__MODULE__, Symbol(problem_name))().bounds
-    else
-        get(_RECOMMENDED_BOUNDS, problem_name, nothing)
-    end
-    isnothing(bounds) && throw(
-        ArgumentError("No recommended box is registered for problem: $problem_name")
-    )
-
-    return (copy(bounds[1]), copy(bounds[2]))
-end
+recommended_bounds(name::AbstractString) = recommended_bounds(get_problem(name))
 
 function recommended_bounds(prob::MultiObjectiveProblem)
     isnothing(prob.bounds) || return (copy(prob.bounds[1]), copy(prob.bounds[2]))
 
-    bounds = get(_RECOMMENDED_BOUNDS, prob.name, nothing)
-    isnothing(bounds) && throw(
+    limits = get(_RECOMMENDED_BOUNDS, prob.name, nothing)
+    isnothing(limits) && throw(
         ArgumentError("No recommended box is registered for problem: $(prob.name)")
     )
-    length(bounds[1]) == prob.nvar || throw(
-        ArgumentError(
-            "The recommended box for $(prob.name) has $(length(bounds[1])) variables, " *
-            "but this instance has $(prob.nvar)",
-        ),
-    )
 
-    return (copy(bounds[1]), copy(bounds[2]))
+    return (fill(limits[1], prob.nvar), fill(limits[2], prob.nvar))
 end
 
 """

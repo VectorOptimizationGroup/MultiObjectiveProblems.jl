@@ -11,7 +11,8 @@ parameter domain under the `QV1` name [Huband2006](@cite).
     in later papers, has the objectives of `QV1` with ``n = 100`` and the box
     ``[-5,5]^{100}``. The catalog has no separate entry for it: the alias
     `"MMR5"` of [`get_problem`](@ref) returns `QV1(nvar = 100)`, whose bounds
-    are those of `QV1`. See also the [MMR family](mmr.md).
+    are those of `QV1`, and `recommended_bounds("MMR5")` returns the box
+    ``[-5,5]^{100}`` of Test 5. See also the [MMR family](mmr.md).
 
 ## Overview
 

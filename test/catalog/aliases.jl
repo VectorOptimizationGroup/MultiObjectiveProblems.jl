@@ -56,7 +56,9 @@ end
 
     @testset "recommended_bounds by name" begin
         @test recommended_bounds("SLC1") == recommended_bounds(SLCDT1())
-        @test recommended_bounds("MMR5") == (fill(-5.12, 100), fill(5.12, 100))
+        # MMR5 takes the box of its own source, not the bounds of QV1.
+        @test recommended_bounds("MMR5") == (fill(-5.0, 100), fill(5.0, 100))
+        @test get_problem("MMR5").bounds == QV1(nvar = 100).bounds
         @test recommended_bounds("LTDZ") == recommended_bounds("LTDZ1")
         @test_throws ArgumentError recommended_bounds("slc1")
     end

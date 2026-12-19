@@ -90,6 +90,13 @@ function _resolve_name(name::AbstractString)
     throw(ArgumentError("Unknown problem name: $problem_name"))
 end
 
+# Boxes that an alias's own source assigns to it, returned by
+# `recommended_bounds(alias)` instead of the bounds of the catalog problem. The
+# problem returned by `get_problem(alias)` keeps the catalog bounds.
+const _ALIAS_RECOMMENDED_BOUNDS = Dict{String, Tuple{Float64, Float64}}(
+    "MMR5" => (-5.0, 5.0),  # Test 5 of MMR2008
+)
+
 # Finite boxes chosen by the package developers for the catalog problems whose
 # formulation declares no variable bounds, as `(lower, upper)` limits applied
 # to every variable. Each entry matches the working box documented on the
@@ -126,7 +133,10 @@ Pareto set.
 
 The `name` method accepts a catalog name or an alias (see
 [`get_problem`](@ref)) and uses the dimensions of `get_problem(name)`: the
-default dimensions for a catalog name, and those of the alias otherwise. The
+default dimensions for a catalog name, and those of the alias otherwise. An
+alias whose source gives its own box returns that box: `"MMR5"` returns
+``[-5,5]^{100}``, the box of Test 5 of [MMR2008](@cite), although
+`get_problem("MMR5")` keeps the bounds of `QV1`. The
 `prob` method returns vectors compatible with `prob.nvar`. An `ArgumentError`
 is thrown for an unknown name or when no box is available.
 
@@ -140,7 +150,12 @@ lower, upper = recommended_bounds(ZDT1(nvar = 10))
 
 See also [`filter_problems`](@ref), [`MultiObjectiveProblem`](@ref).
 """
-recommended_bounds(name::AbstractString) = recommended_bounds(get_problem(name))
+function recommended_bounds(name::AbstractString)
+    prob = get_problem(name)
+    limits = get(_ALIAS_RECOMMENDED_BOUNDS, String(name), nothing)
+    isnothing(limits) && return recommended_bounds(prob)
+    return (fill(limits[1], prob.nvar), fill(limits[2], prob.nvar))
+end
 
 function recommended_bounds(prob::MultiObjectiveProblem)
     isnothing(prob.bounds) || return (copy(prob.bounds[1]), copy(prob.bounds[2]))

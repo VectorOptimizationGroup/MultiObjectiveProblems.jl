@@ -8,7 +8,8 @@ gradient-like method without ‘a priori’ scalarization” [MMR2008](@cite).
     Test 5 of the same paper, named `MMR5` in later papers, has the objectives
     of [`QV1`](@ref) with ``n = 100`` and the box ``[-5,5]^{100}``. The catalog
     has no separate entry for it: the alias `"MMR5"` of [`get_problem`](@ref)
-    returns `QV1(nvar = 100)`, whose bounds are those of `QV1`. See the
+    returns `QV1(nvar = 100)`, whose bounds are those of `QV1`, and
+    `recommended_bounds("MMR5")` returns the box ``[-5,5]^{100}`` of Test 5. See the
     [QV family](qv.md).
 
 ## Overview

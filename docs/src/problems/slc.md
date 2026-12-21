@@ -49,6 +49,11 @@ and that of ``f_2`` where ``x_2 = -1``.
 
 ## Mathematical formulation
 
+### SLC1
+
+`SLC1` returns `SLCDT1`; its formulation is given in the
+[SLCDT family](slcdt.md#SLCDT1).
+
 ### SLC2
 
 Let ``F:\mathbb{R}^n \to \mathbb{R}^2`` be defined by

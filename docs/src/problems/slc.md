@@ -3,11 +3,10 @@
 This family comprises `SLC1` and `SLC2`, Examples 1 and 2 of the technical
 report “The directed search method for unconstrained multi-objective
 optimization problems” by Oliver Schütze, Adriana Lara, and Carlos A. Coello
-Coello [SLC2010](@cite).
-
-`SLC1` is an alias: Example 1 of the report is the first example of
-Schütze, Laumanns, Coello Coello, Dellnitz, and Talbi [SLCDT2008](@cite),
-implemented by [`SLCDT1`](@ref). `SLC2` is a catalog problem of its own.
+Coello [SLC2010](@cite). `SLC1` is an alias: Example 1 of the report is the
+first example of Schütze, Laumanns, Coello Coello, Dellnitz, and Talbi
+[SLCDT2008](@cite), implemented by [`SLCDT1`](@ref). `SLC2` is a catalog
+problem of its own.
 
 ## Overview
 

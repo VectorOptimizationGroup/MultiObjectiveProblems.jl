@@ -4,11 +4,11 @@ This family comprises `SLCDT1` and `SLCDT2`, from the numerical results of
 Schütze, Laumanns, Coello Coello, Dellnitz, and Talbi [SLCDT2008](@cite).
 
 !!! note "SLC family"
-    Example 1 of Schütze, Lara, and Coello Coello [SLC2010](@cite), named
-    `SLC1` in [LP2018](@cite), is the problem implemented by `SLCDT1`: the
-    alias `SLC1` returns `SLCDT1`. Their Example 2, `SLC2`, is the two-objective
-    member of the construction of `SLCDT2`, with a variable number of
-    variables. See the [SLC family](slc.md).
+    Example 1 of Schütze, Lara, and Coello Coello [SLC2010](@cite) is the
+    problem implemented by `SLCDT1`: the alias `SLC1` returns `SLCDT1`. Their
+    Example 2, `SLC2`, is the two-objective member of the construction of
+    `SLCDT2`, with a variable number of variables. See the
+    [SLC family](slc.md).
 
 ## Overview
 

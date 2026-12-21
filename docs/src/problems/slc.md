@@ -3,8 +3,7 @@
 This family comprises `SLC1` and `SLC2`, Examples 1 and 2 of the technical
 report “The directed search method for unconstrained multi-objective
 optimization problems” by Oliver Schütze, Adriana Lara, and Carlos A. Coello
-Coello [SLC2010](@cite). Lucambio Pérez and Prudente use both problems under
-these names [LP2018](@cite).
+Coello [SLC2010](@cite).
 
 `SLC1` is an alias: Example 1 of the report is the first example of
 Schütze, Laumanns, Coello Coello, Dellnitz, and Talbi [SLCDT2008](@cite),
@@ -27,10 +26,9 @@ bounds, derivatives, and metadata are those of the
 `SLC2(; nvar)` requires `nvar >= 2` and has `nobj = 2`. The default
 `nvar = 10` is a dimension used in the numerical examples of the report, which
 declares no bounds for this problem. [`recommended_bounds`](@ref) returns
-``[-100,100]^n``, the region from which Lucambio Pérez and Prudente draw
-their initial points [LP2018](@cite). This box is chosen by the package
-developers for experiments that need a bounded region; it is not part of the
-problem and is not stored in `prob.bounds`.
+``[-100,100]^n``, a box recommended by the package developers for experiments
+that need a bounded region; it is not part of the problem and is not stored in
+`prob.bounds`.
 
 An analytical Jacobian and objective Hessians are registered for `SLC2`; both
 objectives are smooth on the whole space. The Hessians are diagonal. The

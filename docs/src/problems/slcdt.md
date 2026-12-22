@@ -3,12 +3,20 @@
 This family comprises `SLCDT1` and `SLCDT2`, from the numerical results of
 Schütze, Laumanns, Coello Coello, Dellnitz, and Talbi [SLCDT2008](@cite).
 
-!!! note "SLC family"
-    Example 1 of Schütze, Lara, and Coello Coello [SLC2010](@cite) is the
-    problem implemented by `SLCDT1`: the alias `SLC1` returns `SLCDT1`. Their
-    Example 2, `SLC2`, is the two-objective member of the construction of
-    `SLCDT2`, with a variable number of variables. See the
-    [SLC family](slc.md).
+!!! note "Relation to the SLC family"
+    Both problems of this page reappear as Examples 1 and 2 of the technical
+    report of Schütze, Lara, and Coello Coello [SLC2010](@cite), which the
+    package exposes as the [SLC family](slc.md):
+
+    - `SLC1`, Example 1 of the report, is `SLCDT1`. `SLC1(; lambda)` returns
+      `SLCDT1(; lambda)`, and the catalog has no separate entry for `SLC1`.
+      The report prints the exponential term of this example with an apparent
+      typographical error; the package implements the term given here, as
+      explained on the [SLC family](slc.md) page.
+    - `SLC2`, Example 2 of the report, keeps only the objectives ``f_1`` and
+      ``f_2`` of `SLCDT2`, accepts any number of variables ``n \geq 2``
+      instead of ``n = 10``, and has no registered bounds. It is a separate
+      catalog problem.
 
 ## Overview
 

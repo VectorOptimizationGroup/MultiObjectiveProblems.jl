@@ -5,4 +5,5 @@ MMR2_meta = ProblemMeta(
     has_jacobian = true,
     has_hessian = true,
     strict_convexity = [:not_strictly_convex, :not_strictly_convex],
+    same_as = "MOP6",
 )

@@ -124,7 +124,10 @@ end
 """
     LTDZ()
 
-Alias for `LTDZ1()`. Fliege, Drummond, and Svaiter (2009) use the name `LTDZ`
-for this benchmark, while Huband et al. (2006) catalog it as `LTDZ1`.
+Deprecated: use `LTDZ1()`. Fliege, Drummond, and Svaiter (2009) use the name
+`LTDZ` for this benchmark, while Huband et al. (2006) catalog it as `LTDZ1`.
 """
-LTDZ() = LTDZ1()
+function LTDZ()
+    Base.depwarn("`LTDZ()` is deprecated, use `LTDZ1()` instead.", :LTDZ)
+    return LTDZ1()
+end

@@ -88,7 +88,7 @@ using MultiObjectiveProblems
 
     expected_parametric = Set(["DTLZ1", "DTLZ2", "DTLZ3", "DTLZ4", "DTLZ5"])
     expected_coupled = Set(["MGH26", "Toi8", "Toi9", "Toi10"])
-    expected_variable = Set(["FDS", "JOS1", "JOS4", "MOP2", "QV1", "SLC2",
+    expected_variable = Set(["FDS", "JOS1", "JOS4", "MMR5", "MOP2", "QV1", "SLC2",
                              "ZDT1", "ZDT2", "ZDT3", "ZDT4", "ZDT6"])
     @test Set(filter_problems(dimension_type=ParametricDimension)) == expected_parametric
     @test Set(filter_problems(dimension_type=CoupledDimension)) == expected_coupled
@@ -102,7 +102,7 @@ using MultiObjectiveProblems
     @test filter_problems(min_con_ineq=1) == ["DD1"]
     @test filter_problems(has_bounds=false) ==
           ["DD1", "FF1", "Hil1", "Lov1", "Lov2", "Lov3", "Lov4", "Lov5",
-           "MLF2", "PNR", "SK1", "SK2", "SLC2", "SP1", "SSFYY2"]
+           "MLF2", "PNR", "SK1", "SK2", "SLC1", "SLC2", "SP1", "SSFYY2"]
     @test filter_problems(has_constraint_jacobian=true) == ["DD1"]
     @test filter_problems(has_jacobian=false) == String[]
     @test filter_problems(has_hessian=false) == ["AAS1", "AAS2"]
@@ -121,6 +121,7 @@ using MultiObjectiveProblems
         ("PNR", -2.0, 2.0, 2),
         ("SK1", -100.0, 100.0, 1),
         ("SK2", -10.0, 10.0, 4),
+        ("SLC1", -5.0, 5.0, 2),
         ("SLC2", -100.0, 100.0, 10),
         ("SP1", -100.0, 100.0, 2),
         ("SSFYY2", -100.0, 100.0, 1),

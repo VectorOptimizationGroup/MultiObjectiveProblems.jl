@@ -9,9 +9,14 @@ The variables are bounded in `[-0.5, 0.5]^2` when `lambda == 0`, and in
 analytical Jacobian and objective Hessians are registered.
 """
 function SLCDT1(; lambda::Real = 0.85)
-    meta = META["SLCDT1"]
-    n = default_nvar(meta)
-    m = default_nobj(meta)
+    lo, hi = lambda == 0 ? (-0.5, 0.5) : (-1.5, 1.5)
+    return _slcdt1_problem(META["SLCDT1"].name, lambda, (fill(lo, 2), fill(hi, 2)))
+end
+
+# Construction shared by `SLCDT1` and `SLC1` (`src/problems/slc2010.jl`), which
+# registers no bounds. The family test of `slcdt2008` also covers `SLC1`.
+function _slcdt1_problem(name::String, lambda::Real, bounds)
+    n, m = 2, 2
 
     f1 = function (x::AbstractVector{T}) where {T <: AbstractFloat}
         s = x[1] + x[2]
@@ -68,12 +73,10 @@ function SLCDT1(; lambda::Real = 0.85)
         return H
     end
 
-    lo, hi = lambda == 0 ? (-0.5, 0.5) : (-1.5, 1.5)
-
     return MultiObjectiveProblem(
         n, m, (f1, f2);
-        name = meta.name,
-        bounds = (fill(lo, n), fill(hi, n)),
+        name = name,
+        bounds = bounds,
         jacobian = (df1_dx, df2_dx),
         hessian = (d2f_dx2, d2f_dx2),
     )

@@ -19,6 +19,9 @@ experiments, the authors sampled starting points from ``[-2,2]^n`` and used the
 same interval as box constraints. The `FDS` constructor follows this experimental
 specification.
 
+With `nvar = 3`, the objectives are those of [`AP4`](@ref), whose bounds are
+``[-10,10]^3``.
+
 An analytical Jacobian and objective Hessians are registered. The
 catalog metadata classifies all three objectives as strictly convex
 (`:strictly_convex`). The Hessian of ``f_1`` is singular where a term

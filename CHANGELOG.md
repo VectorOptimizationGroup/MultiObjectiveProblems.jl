@@ -15,24 +15,28 @@ and releases follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
     `recommended_bounds` returns `[-100, 100]^nvar`. Analytical Jacobian and
     objective Hessians; both objectives `:strictly_convex`, so it is also
     returned by `filter_problems` with `any_strictly_convex = true` or
-    `all_strictly_convex = true` (counts below, before `SLC2`). The catalog now
-    has 74 problems.
-  - `SLC1(; lambda = 0.85)`: alias of `SLCDT1(; lambda)`, without an entry of
-    its own in `META`.
-- `get_problem(name; kwargs...)` constructs a problem from its catalog name
-  or from an alias, passing `kwargs` to the constructor.
-- `MultiObjectiveProblems.ALIASES`: aliases of catalog problems, resolved by
-  `get_problem` and `recommended_bounds(name)` and not listed by
-  `get_problem_names` or `filter_problems`: `"SLC1"` → `SLCDT1()`, `"MMR5"` →
-  `QV1(nvar = 100)` (Test 5 of Miglierina, Molho, and Recchioni, 2008), and
-  `"LTDZ"` → `LTDZ1()`.
+    `all_strictly_convex = true` (counts below, before `SLC2`).
+  - `SLC1(; lambda = 0.85)`: the objectives of `SLCDT1`, no registered bounds;
+    `recommended_bounds` returns `[-5, 5]^2`.
+- `MMR5(; nvar = 100)`, Test 5 of Miglierina, Molho, and Recchioni (2008): the
+  objectives of `QV1` in the box `[-5, 5]^nvar`. The catalog now has 76
+  problems.
+- `get_problem(name; kwargs...)` constructs a problem from its catalog name,
+  passing `kwargs` to the constructor.
+- `ProblemMeta` has a field `same_as`: the name of another catalog problem with
+  the same default instance, or `nothing`. `MMR2` is marked as the same problem
+  as `MOP6`; both were already in the catalog.
+- `filter_problems(unique = true)` returns repeated problems under one name.
+
+### Deprecated
+
+- `LTDZ()`: use `LTDZ1()`, the name in the catalog.
 
 ### Changed
 
 - `recommended_bounds(prob)` applies a recommended working box to every
-  variable of `prob`, so it also works at non-default dimensions;
-  `recommended_bounds(name)` accepts aliases. Results for the existing
-  problems are unchanged.
+  variable of `prob`, so it also works at non-default dimensions. Results for
+  the existing problems are unchanged.
 - `SLCDT2` is built by a construction shared with `SLC2`; its values,
   Jacobian and Hessians are unchanged, bit for bit.
 - Strict-convexity metadata now follows a stated definition, written in the

@@ -272,3 +272,22 @@ function MMR4()
         hessian = (d2f1_dx2, d2f2_dx2),
     )
 end
+
+"""
+    MMR5(; nvar::Int = 100)
+
+Construct the two-objective `MMR5` problem.
+
+Requires `nvar >= 1`. Each variable is bounded in `[-5, 5]`. The objectives are
+those of `QV1`. An analytical Jacobian and objective Hessians are registered.
+
+The Jacobian and Hessian rows are undefined at `x == zeros(nvar)` (row 1) and
+`x == fill(1.5, nvar)` (row 2). Evaluating the corresponding row throws a
+`DomainError`; objective values and the other row remain defined.
+"""
+function MMR5(; nvar::Int = 100)
+    n = nvar
+    n >= 1 || throw(ArgumentError("nvar must be at least 1 for MMR5"))
+    # Same objectives as `QV1` (`src/problems/qv1998.jl`), in another box.
+    return _qv_problem(META["MMR5"].name, n, 5.0)
+end

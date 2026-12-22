@@ -38,6 +38,10 @@ J = eval_jacobian(prob, x)
 names = filter_problems(has_jacobian = true)
 ```
 
+Some problems appear in the literature, and in the catalog, under more than one
+name. To run each problem once, use `filter_problems(unique = true)`; see the
+[catalog guide](https://vectoroptimizationgroup.github.io/MultiObjectiveProblems.jl/dev/guides/catalog/).
+
 ## Documentation
 
 The [MultiObjectiveProblems.jl documentation](https://vectoroptimizationgroup.github.io/MultiObjectiveProblems.jl/dev/)

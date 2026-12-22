@@ -7,12 +7,9 @@ multiobjective genetic algorithm with applications to wing design"
 parameter domain under the `QV1` name [Huband2006](@cite).
 
 !!! note "MMR5"
-    Test 5 of Miglierina, Molho, and Recchioni [MMR2008](@cite), named `MMR5`
-    in later papers, has the objectives of `QV1` with ``n = 100`` and the box
-    ``[-5,5]^{100}``. The catalog has no separate entry for it: the alias
-    `"MMR5"` of [`get_problem`](@ref) returns `QV1(nvar = 100)`, whose bounds
-    are those of `QV1`, and `recommended_bounds("MMR5")` returns the box
-    ``[-5,5]^{100}`` of Test 5. See also the [MMR family](mmr.md).
+    Test 5 of Miglierina, Molho, and Recchioni [MMR2008](@cite) has the
+    objectives of `QV1`, with ``n = 100`` and the box ``[-5,5]^{100}``. It is a
+    separate catalog problem, [`MMR5`](@ref), of the [MMR family](mmr.md).
 
 ## Overview
 

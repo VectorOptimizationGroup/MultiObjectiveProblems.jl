@@ -112,6 +112,12 @@ registered analytical evaluators separately for objectives and constraints.
 `strict_convexity` contains `:strictly_convex` or `:not_strictly_convex` for
 each objective of the default instance, or `nothing` when unavailable.
 
+`same_as` is `nothing`, or the name of another catalog problem whose default
+instance is the same problem: same dimensions, objectives, variable bounds, and
+general constraints. That problem has `same_as === nothing`. Problems that
+share only their objectives, with other default dimensions or bounds, are not
+marked.
+
 An objective `f` is marked `:strictly_convex` when it is finite and strictly
 convex on the set `C`, that is, `f(t*x + (1 - t)*y) < t*f(x) + (1 - t)*f(y)`
 for all distinct `x` and `y` in `C` and all `0 < t < 1`. The set `C` is the
@@ -136,6 +142,7 @@ struct ProblemMeta
     has_constraint_jacobian::Bool
     has_constraint_hessian::Bool
     strict_convexity::Union{Nothing, Vector{Symbol}}
+    same_as::Union{Nothing, String}
     function ProblemMeta(;
         dimension::AbstractDimensionSpec,
         name::AbstractString,
@@ -146,7 +153,8 @@ struct ProblemMeta
         ncon_ineq::Integer = 0,
         has_constraint_jacobian::Bool = false,
         has_constraint_hessian::Bool = false,
-        strict_convexity::Union{Nothing, Vector{Symbol}} = nothing
+        strict_convexity::Union{Nothing, Vector{Symbol}} = nothing,
+        same_as::Union{Nothing, AbstractString} = nothing
     )
         return new(
             dimension,
@@ -159,6 +167,7 @@ struct ProblemMeta
             has_constraint_jacobian,
             has_constraint_hessian,
             strict_convexity,
+            isnothing(same_as) ? nothing : String(same_as),
         )
     end
 end

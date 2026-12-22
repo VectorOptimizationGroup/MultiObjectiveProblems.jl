@@ -98,23 +98,52 @@ evaluate the chosen instance.
 ## Construct a problem by name
 
 [`get_problem`](@ref) constructs a problem from its catalog name, passing any
-keyword arguments to the constructor. It also accepts the aliases listed in
-[`ALIASES`](@ref MultiObjectiveProblems.ALIASES): names under which other
-sources refer to a catalog problem, possibly with other dimensions. Aliases
-have no entry in `META`, so the catalog listings count each problem once.
+keyword arguments to the constructor. Every name returned by
+[`get_problem_names`](@ref) is accepted, and the problem carries that name:
 
 ```jldoctest catalog_workflow
 julia> get_problem("ZDT1"; nvar = 10).nvar
 10
 
-julia> mmr5 = get_problem("MMR5");
-
-julia> (mmr5.name, mmr5.nvar)
-("QV1", 100)
-
-julia> "MMR5" in get_problem_names()
-false
+julia> all(get_problem(name).name == name for name in get_problem_names())
+true
 ```
+
+## Problems that appear under more than one name
+
+Different sources sometimes define the same problem under different names. The
+catalog documents each name with its own entry, so **an experiment that runs
+over all catalog names counts such a problem more than once**. The `same_as`
+field of [`ProblemMeta`](@ref MultiObjectiveProblems.ProblemMeta) records these
+repetitions:
+
+```jldoctest catalog_workflow
+julia> [name => META[name].same_as for name in filter_problems()
+        if !isnothing(META[name].same_as)]
+1-element Vector{Pair{String, String}}:
+ "MMR2" => "MOP6"
+```
+
+To run each problem once, select the names with `unique = true`:
+
+```jldoctest catalog_workflow
+julia> names = filter_problems(unique = true);
+
+julia> ("MMR2" in names, "MOP6" in names)
+(false, true)
+```
+
+The mark refers to the default instances and requires the same dimensions,
+objectives, variable bounds, and general constraints. The following problems
+share their objectives but differ in the default dimensions or in the bounds.
+They are different problems, are not marked, and are all kept by
+`unique = true`:
+
+| Problems | Difference |
+|:---|:---|
+| `QV1`, `MMR5` | default `nvar` 16 and 100; bounds ``[-5.12,5.12]^n`` and ``[-5,5]^n`` |
+| `SLCDT1`, `SLC1` | bounds ``[-1.5,1.5]^2`` and none |
+| `FDS` with `nvar = 3`, `AP4` | default `nvar` 5 and 3; bounds ``[-2,2]^n`` and ``[-10,10]^3`` |
 
 ## Obtain a box for an initial point
 

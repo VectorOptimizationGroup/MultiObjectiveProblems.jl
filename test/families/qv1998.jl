@@ -121,3 +121,13 @@ end
     @test eval_f(prob, [0.0, 0.0], 1) == 0
     @test eval_f(prob, [1.5, 1.5], 2) == 0
 end
+
+# `MMR5` shares the construction of `QV1`, so a change to it is checked here too.
+@testset "MMR5 through the shared construction" begin
+    x = [0.3, -1.8, 2.15, 0.55]
+    qv1, mmr5 = QV1(nvar = 4), MMR5(nvar = 4)
+    @test eval_f(mmr5, x) == eval_f(qv1, x)
+    @test eval_jacobian(mmr5, x) == eval_jacobian(qv1, x)
+    @test eval_hessian(mmr5, x) == eval_hessian(qv1, x)
+    @test QV1().bounds == (fill(-5.12, 16), fill(5.12, 16))
+end

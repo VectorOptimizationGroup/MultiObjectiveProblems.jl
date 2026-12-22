@@ -119,3 +119,11 @@ end
     x = [0.3, -0.8, 0.15, 0.55, -0.2, 0.7, -0.45, 0.05, 0.9, -0.6]
     @test eval_f(SLC2(), x) == eval_f(SLCDT2(), x)[1:2]
 end
+
+# `SLC1` shares the construction of `SLCDT1`: same reference values, no bounds.
+@testset "SLCDT1 bounds and SLC1 through the shared construction" begin
+    @test SLCDT1().bounds == (fill(-1.5, 2), fill(1.5, 2))
+    @test SLCDT1(lambda = 0.0).bounds == (fill(-0.5, 2), fill(0.5, 2))
+    @test isnothing(SLC1().bounds)
+    @test eval_f(SLC1(), [0.3, -0.45]) ≈ [1.9899091114252, 1.2399091114252] rtol = 1e-12
+end

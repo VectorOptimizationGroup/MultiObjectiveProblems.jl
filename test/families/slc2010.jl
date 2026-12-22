@@ -21,17 +21,17 @@ end
     @test recommended_bounds(prob) == (fill(-100.0, 10), fill(100.0, 10))
 end
 
-# `SLC1` is an alias: it builds `SLCDT1`, with the same `lambda`.
-@testset "SLC1 alias of SLCDT1" begin
+# `SLC1` has the objectives of `SLCDT1` and no registered bounds.
+@testset "SLC1" begin
     x = [0.3, -0.45]
     for lambda in (0.85, 0.0, 2.0)
-        alias = lambda == 0.85 ? SLC1() : SLC1(lambda = lambda)
-        prob = SLCDT1(lambda = lambda)
-        @test alias.name == "SLCDT1"
-        @test alias.bounds == prob.bounds
-        @test eval_f(alias, x) == eval_f(prob, x)
-        @test eval_jacobian(alias, x) == eval_jacobian(prob, x)
-        @test eval_hessian(alias, x) == eval_hessian(prob, x)
+        prob = lambda == 0.85 ? SLC1() : SLC1(lambda = lambda)
+        slcdt1 = SLCDT1(lambda = lambda)
+        @test prob.name == "SLC1"
+        @test isnothing(prob.bounds)
+        @test recommended_bounds(prob) == (fill(-5.0, 2), fill(5.0, 2))
+        @test eval_f(prob, x) == eval_f(slcdt1, x)
+        @test eval_jacobian(prob, x) == eval_jacobian(slcdt1, x)
+        @test eval_hessian(prob, x) == eval_hessian(slcdt1, x)
     end
-    @test !haskey(META, "SLC1")
 end

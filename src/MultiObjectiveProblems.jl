@@ -62,7 +62,7 @@ export LTDZ, LTDZ1
 export MGH9, MGH16, MGH26, MGH33
 export MHHM1, MHHM2
 export MLF1, MLF2
-export MMR1, MMR2, MMR3, MMR4
+export MMR1, MMR2, MMR3, MMR4, MMR5
 export MOP2, MOP3, MOP5, MOP6, MOP7
 export PNR
 export QV1

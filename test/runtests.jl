@@ -21,7 +21,7 @@ include(joinpath(@__DIR__, "jacobians", "analytic_vs_fd.jl"))
 include(joinpath(@__DIR__, "hessians", "H_analytic_vs_fd.jl"))
 include(joinpath(@__DIR__, "constraints", "evaluation.jl"))
 include(joinpath(@__DIR__, "catalog", "listings.jl"))
-include(joinpath(@__DIR__, "catalog", "aliases.jl"))
+include(joinpath(@__DIR__, "catalog", "names.jl"))
 include(joinpath(@__DIR__, "selection", "family_map.jl"))
 
 # Families: the tests specific to each selected family.

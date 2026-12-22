@@ -24,6 +24,9 @@ as follows:
 - `AP3`: `[:strictly_convex, :not_strictly_convex]`
 - `AP4`: `[:strictly_convex, :strictly_convex, :strictly_convex]`
 
+The objectives of `AP4` are those of [`FDS`](@ref) with `nvar = 3`, whose bounds
+are ``[-2,2]^3``.
+
 The first objective of `AP1`, `AP3` and `AP4` is a sum of fourth powers, one
 for each variable. It is strictly convex, and its Hessian is singular wherever
 one of these terms vanishes.

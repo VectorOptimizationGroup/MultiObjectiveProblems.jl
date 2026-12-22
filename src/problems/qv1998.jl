@@ -13,8 +13,14 @@ The Jacobian and Hessian rows are undefined at `x == zeros(nvar)` (row 1) and
 function QV1(; nvar::Int = 16)
     n = nvar
     n >= 1 || throw(ArgumentError("nvar must be at least 1 for QV1"))
-    meta = META["QV1"]
-    m = default_nobj(meta)
+    return _qv_problem(META["QV1"].name, n, 5.12)
+end
+
+# Construction shared by `QV1` and `MMR5` (`src/problems/mmr2008.jl`), with the
+# bounds `[-limit, limit]^n`. The family test of `qv1998` also covers `MMR5`,
+# since a change here only selects that family in CI.
+function _qv_problem(name::String, n::Int, limit::Float64)
+    m = 2
 
     # f = (s / n)^(1/4), s = sum_i g(y_i), g(y) = y^2 - 10 cos(2 pi y) + 10,
     # with y = x - c (c = 0 for f1, c = 1.5 for f2). f, the Jacobian and the
@@ -73,7 +79,7 @@ function QV1(; nvar::Int = 16)
     df1_dx = function (grad::AbstractVector{T}, x::AbstractVector{T}) where {T <: AbstractFloat}
         all(iszero, x) && throw(DomainError(
             Tuple(x),
-            "QV1 Jacobian row 1 is undefined at the first objective minimizer " *
+            "$name Jacobian row 1 is undefined at the first objective minimizer " *
             "(0, ..., 0).",
         ))
         return qv1_gradient!(grad, x, zero(T))
@@ -82,7 +88,7 @@ function QV1(; nvar::Int = 16)
     df2_dx = function (grad::AbstractVector{T}, x::AbstractVector{T}) where {T <: AbstractFloat}
         all(==(T(1.5)), x) && throw(DomainError(
             Tuple(x),
-            "QV1 Jacobian row 2 is undefined at the second objective minimizer " *
+            "$name Jacobian row 2 is undefined at the second objective minimizer " *
             "(1.5, ..., 1.5).",
         ))
         return qv1_gradient!(grad, x, T(1.5))
@@ -143,7 +149,7 @@ function QV1(; nvar::Int = 16)
     d2f1_dx2 = function (H::AbstractMatrix{T}, x::AbstractVector{T}) where {T <: AbstractFloat}
         all(iszero, x) && throw(DomainError(
             Tuple(x),
-            "QV1 Hessian row 1 is undefined at the first objective minimizer " *
+            "$name Hessian row 1 is undefined at the first objective minimizer " *
             "(0, ..., 0).",
         ))
 
@@ -153,7 +159,7 @@ function QV1(; nvar::Int = 16)
     d2f2_dx2 = function (H::AbstractMatrix{T}, x::AbstractVector{T}) where {T <: AbstractFloat}
         all(==(T(1.5)), x) && throw(DomainError(
             Tuple(x),
-            "QV1 Hessian row 2 is undefined at the second objective minimizer " *
+            "$name Hessian row 2 is undefined at the second objective minimizer " *
             "(1.5, ..., 1.5).",
         ))
 
@@ -162,8 +168,8 @@ function QV1(; nvar::Int = 16)
 
     return MultiObjectiveProblem(
         n, m, (f1, f2);
-        name = meta.name,
-        bounds = (fill(-5.12, n), fill(5.12, n)),
+        name = name,
+        bounds = (fill(-limit, n), fill(limit, n)),
         jacobian = (df1_dx, df2_dx),
         hessian = (d2f1_dx2, d2f2_dx2),
     )

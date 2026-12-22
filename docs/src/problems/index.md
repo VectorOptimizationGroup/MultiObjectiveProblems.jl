@@ -70,8 +70,8 @@ derivatives when implemented.
   A. K. Molyneaux, G. B. Leyland, and D. Favrat [MLF2001](@cite), including
   the corrected `MLF1` formulation cataloged by Huband et al.
   [Huband2006](@cite).
-- [Miglierina–Molho–Recchioni (MMR)](@ref): four fixed-dimension problems from
-  Tests 1–4 of E. Miglierina, E. Molho, and M. C. Recchioni
+- [Miglierina–Molho–Recchioni (MMR)](@ref): four fixed-dimension problems and
+  one variable-dimension problem from Tests 1–5 of E. Miglierina, E. Molho, and M. C. Recchioni
   [MMR2008](@cite).
 - [Preuss–Naujoks–Rudolph (PNR)](@ref): the fixed-dimension Case 1
   specialization of the `TWO-ON-ONE` test problem by Mike Preuss, Boris
@@ -88,8 +88,8 @@ derivatives when implemented.
   [Huband2006](@cite), with documented minimization conventions.
 - [Schütze–Lara–Coello Coello (SLC)](@ref): Examples 1 and 2 of the technical
   report of Oliver Schütze, Adriana Lara, and Carlos A. Coello Coello
-  [SLC2010](@cite): the alias `SLC1` of `SLCDT1` and one variable-dimension,
-  two-objective problem, `SLC2`.
+  [SLC2010](@cite): one fixed-dimension and one variable-dimension problem, both
+  with two objectives and no registered bounds.
 - [Schütze–Laumanns–Coello Coello–Dellnitz–Talbi (SLCDT)](@ref): two
   fixed-dimension problems from Oliver Schütze, Marco Laumanns, Carlos A.
   Coello Coello, Michael Dellnitz, and El-Ghazali Talbi [SLCDT2008](@cite),

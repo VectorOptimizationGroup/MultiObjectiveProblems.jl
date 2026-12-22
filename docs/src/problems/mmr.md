@@ -1,21 +1,20 @@
 # Miglierina–Molho–Recchioni (MMR)
 
-This family comprises the `MMR1` through `MMR4` constructors. They implement,
-in order, Tests 1–4 from “Box-constrained multi-objective optimization: A
+This family comprises the `MMR1` through `MMR5` constructors. They implement,
+in order, Tests 1–5 from “Box-constrained multi-objective optimization: A
 gradient-like method without ‘a priori’ scalarization” [MMR2008](@cite).
 
-!!! note "MMR5"
-    Test 5 of the same paper, named `MMR5` in later papers, has the objectives
-    of [`QV1`](@ref) with ``n = 100`` and the box ``[-5,5]^{100}``. The catalog
-    has no separate entry for it: the alias `"MMR5"` of [`get_problem`](@ref)
-    returns `QV1(nvar = 100)`, whose bounds are those of `QV1`, and
-    `recommended_bounds("MMR5")` returns the box ``[-5,5]^{100}`` of Test 5. See the
-    [QV family](qv.md).
+!!! note "Relation to other families"
+    - `MMR2` is the same problem as [`MOP6`](@ref) with its default `q = 4`, as
+      recorded in the `same_as` field of its metadata. See
+      [Problems that appear under more than one name](@ref).
+    - `MMR5` has the objectives of [`QV1`](@ref), with another default
+      dimension and other bounds.
 
 ## Overview
 
-All four constructors have two objectives and fixed dimensions. Their bounds
-are shown below.
+All five constructors have two objectives. `MMR1` through `MMR4` have fixed
+dimensions; `MMR5(; nvar)` requires `nvar >= 1`. Their bounds are shown below.
 
 | Problem | Source test | `nvar` | `nobj` | Lower bounds | Upper bounds |
 |:---|---:|---:|---:|:---|:---|
@@ -23,13 +22,20 @@ are shown below.
 | `MMR2` | 2 | 2 | 2 | `[0.0, 0.0]` | `[1.0, 1.0]` |
 | `MMR3` | 3 | 2 | 2 | `[-1.0, -1.0]` | `[1.0, 1.0]` |
 | `MMR4` | 4 | 3 | 2 | `[0.0, 0.0, 0.0]` | `[4.0, 4.0, 4.0]` |
+| `MMR5` | 5 | `n`, default 100 | 2 | ``[-5,\ldots,-5]`` | ``[5,\ldots,5]`` |
 
-Analytical Jacobians and objective Hessians are registered for all four
+Analytical Jacobians and objective Hessians are registered for all five
 constructors. The bounds keep `f_2` of `MMR1` and `MMR2` and `f_1` of `MMR4`,
 and their derivatives, away from the poles at ``x_1 = 0``, ``x_2 = -0.1`` and
 ``2x_1 + x_2 + 2x_3 = -1``, respectively. The catalog metadata classifies
-every objective in `MMR1` through `MMR4` as not strictly convex
+every objective in `MMR1` through `MMR5` as not strictly convex
 (`:not_strictly_convex`).
+
+!!! warning "Jacobian and Hessian of MMR5 at the individual objective minimizers"
+    As for `QV1`, row 1 of the Jacobian and of the Hessians throws a
+    `DomainError` at ``(0,\ldots,0)``, and row 2 at ``(1.5,\ldots,1.5)``, where
+    the corresponding objective is not differentiable. See the
+    [QV family](qv.md).
 
 ## Mathematical formulations
 
@@ -102,6 +108,19 @@ f_2(x) &= -3x_1+x_2-x_3.
 \end{aligned}
 ```
 
+### MMR5
+
+For ``x \in [-5,5]^n``, where ``n \geq 1``, the objectives are
+
+```math
+\begin{aligned}
+f_1(x) &= \left[\frac{1}{n}\sum_{i=1}^{n}
+\left(x_i^2-10\cos(2\pi x_i)+10\right)\right]^{1/4},\\
+f_2(x) &= \left[\frac{1}{n}\sum_{i=1}^{n}
+\left((x_i-1.5)^2-10\cos(2\pi(x_i-1.5))+10\right)\right]^{1/4}.
+\end{aligned}
+```
+
 ## Usage
 
 ```jldoctest mmr_usage
@@ -136,4 +155,5 @@ MultiObjectiveProblems.MMR1
 MultiObjectiveProblems.MMR2
 MultiObjectiveProblems.MMR3
 MultiObjectiveProblems.MMR4
+MultiObjectiveProblems.MMR5
 ```

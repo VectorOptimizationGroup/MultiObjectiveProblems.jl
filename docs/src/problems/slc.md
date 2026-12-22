@@ -3,24 +3,22 @@
 This family comprises `SLC1` and `SLC2`, Examples 1 and 2 of the technical
 report “The directed search method for unconstrained multi-objective
 optimization problems” by Oliver Schütze, Adriana Lara, and Carlos A. Coello
-Coello [SLC2010](@cite). `SLC1` is an alias: Example 1 of the report is the
+Coello [SLC2010](@cite). `SLC1` has the objectives of [`SLCDT1`](@ref), the
 first example of Schütze, Laumanns, Coello Coello, Dellnitz, and Talbi
-[SLCDT2008](@cite), implemented by [`SLCDT1`](@ref). `SLC2` is a catalog
-problem of its own.
+[SLCDT2008](@cite), without its bounds.
 
 ## Overview
 
-| Problem | Catalog problem | Default `nvar` | `nobj` | Registered bounds | Recommended working box |
-|:---|:---|---:|---:|:---|:---|
-| `SLC1` | `SLCDT1` | 2 | 2 | ``[-1.5,1.5]^2`` | — |
-| `SLC2` | `SLC2` | 10 | 2 | none | ``[-100,100]^n`` |
+| Problem | Default `nvar` | `nobj` | Registered bounds | Recommended working box |
+|:---|---:|---:|:---|:---|
+| `SLC1` | 2 | 2 | none | ``[-5,5]^2`` |
+| `SLC2` | 10 | 2 | none | ``[-100,100]^n`` |
 
-`SLC1(; lambda)` returns `SLCDT1(; lambda)`, with the same default
-``\lambda = 0.85``, the value used in the report; the returned problem is named
-`SLCDT1`, and `SLC1` has no entry of its own in the catalog. The formulation,
-bounds, derivatives, and metadata are those of the
-[SLCDT family](slcdt.md). [`get_problem`](@ref) and
-[`recommended_bounds`](@ref) also accept the name `"SLC1"`.
+`SLC1(; lambda)` has fixed dimensions and takes the perturbation coefficient
+``\lambda``, with default ``0.85``, the value used in the report. The report
+states the problem without bounds and draws starting points from
+``[-5,5]^2``, the box returned by [`recommended_bounds`](@ref); it is not part
+of the problem and is not stored in `prob.bounds`.
 
 `SLC2(; nvar)` requires `nvar >= 2` and has `nobj = 2`. The default
 `nvar = 10` is a dimension used in the numerical examples of the report, which
@@ -29,11 +27,12 @@ declares no bounds for this problem. [`recommended_bounds`](@ref) returns
 that need a bounded region; it is not part of the problem and is not stored in
 `prob.bounds`.
 
-An analytical Jacobian and objective Hessians are registered for `SLC2`; both
-objectives are smooth on the whole space. The Hessians are diagonal. The
-catalog metadata classifies both objectives as strictly convex
-(`:strictly_convex`). The Hessian of ``f_1`` is singular where ``x_1 = 1``,
-and that of ``f_2`` where ``x_2 = -1``.
+Analytical Jacobians and objective Hessians are registered for both problems,
+whose objectives are smooth on the whole space. The catalog metadata
+classifies both objectives of `SLC1` as not strictly convex
+(`:not_strictly_convex`) and both objectives of `SLC2` as strictly convex
+(`:strictly_convex`). The Hessians of `SLC2` are diagonal; that of ``f_1`` is
+singular where ``x_1 = 1``, and that of ``f_2`` where ``x_2 = -1``.
 
 !!! note "Exponential term of Example 1"
     Equation (42) of the report prints the exponential term of both
@@ -51,8 +50,17 @@ and that of ``f_2`` where ``x_2 = -1``.
 
 ### SLC1
 
-`SLC1` returns `SLCDT1`; its formulation is given in the
-[SLCDT family](slcdt.md#SLCDT1).
+Let ``F:\mathbb{R}^2 \to \mathbb{R}^2`` be defined by
+``F(x)=(f_1(x),f_2(x))``. The objectives are
+
+```math
+\begin{aligned}
+f_1(x) &= \frac{1}{2}\left(\sqrt{1+(x_1+x_2)^2}+\sqrt{1+(x_1-x_2)^2}
++x_1-x_2\right)+\lambda e^{-(x_1-x_2)^2},\\
+f_2(x) &= \frac{1}{2}\left(\sqrt{1+(x_1+x_2)^2}+\sqrt{1+(x_1-x_2)^2}
+-x_1+x_2\right)+\lambda e^{-(x_1-x_2)^2}.
+\end{aligned}
+```
 
 ### SLC2
 
@@ -106,9 +114,6 @@ julia> H = eval_hessian(prob, x);
 
 julia> (length(values), size(J), length(H), size(H[1]))
 (2, (2, 100), 2, (100, 100))
-
-julia> SLC1().name
-"SLCDT1"
 ```
 
 ## Constructor reference

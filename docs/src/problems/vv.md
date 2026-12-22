@@ -22,6 +22,11 @@ right: Van Veldhuizen derived it from the problem construction method of Deb
 [Deb1999](@cite). Huband et al. describe that method and the resulting problem
 in detail.
 
+!!! note "MMR2"
+    Test 2 of Miglierina, Molho, and Recchioni [MMR2008](@cite), implemented by
+    [`MMR2`](@ref), is the same problem as `MOP6` with its default `q = 4`. See
+    [Problems that appear under more than one name](@ref).
+
 ## Overview
 
 `MOP2` takes the number of variables `n` as its only parameter and requires

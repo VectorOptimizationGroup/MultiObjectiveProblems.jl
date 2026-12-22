@@ -48,7 +48,6 @@ and constructing an instance, see [Catalog and Metadata](@ref).
 
 ```@docs
 MultiObjectiveProblems.META
-MultiObjectiveProblems.ALIASES
 MultiObjectiveProblems.get_problem
 MultiObjectiveProblems.get_problem_names
 MultiObjectiveProblems.filter_problems

@@ -1,11 +1,17 @@
 """
     SLC1(; lambda::Real = 0.85)
 
-Alias for `SLCDT1(; lambda)`. Schütze, Lara, and Coello Coello state this
-problem as their Example 1; it is the first example of Schütze et al. (2008),
-implemented by `SLCDT1`. The returned problem is named `SLCDT1`.
+Construct the fixed two-variable, two-objective `SLC1` problem, with
+perturbation coefficient `lambda`.
+
+The objectives are those of `SLCDT1`. The problem has no explicit variable
+bounds; `recommended_bounds` returns `[-5, 5]^2`, which is not a bound of the
+problem. An analytical Jacobian and objective Hessians are registered.
 """
-SLC1(; lambda::Real = 0.85) = SLCDT1(; lambda = lambda)
+function SLC1(; lambda::Real = 0.85)
+    # Same objectives as `SLCDT1` (`src/problems/slcdt2008.jl`), without bounds.
+    return _slcdt1_problem(META["SLC1"].name, lambda, nothing)
+end
 
 """
     SLC2(; nvar::Int = 10)

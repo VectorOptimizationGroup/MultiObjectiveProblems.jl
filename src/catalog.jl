@@ -13,6 +13,9 @@ const META = Dict{String, ProblemMeta}()
 
 Return the names of all problems registered in the catalog.
 
+The list includes problems that different sources define identically under
+different names; `filter_problems(unique = true)` returns one name for each.
+
 Read static metadata without constructing problem instances. The returned
 vector is newly allocated, and its order is unspecified.
 
@@ -31,71 +34,29 @@ function get_problem_names()
 end
 
 """
-    ALIASES
-
-Dictionary mapping each alias of a catalog problem to `(name, kwargs)`: the
-catalog name of the problem and the keyword arguments that its constructor
-receives. Aliases are names under which other sources refer to a catalog
-problem. They are resolved by [`get_problem`](@ref) and
-[`recommended_bounds`](@ref), but they have no entry in `META` and are not
-listed by [`get_problem_names`](@ref) or [`filter_problems`](@ref). Treat the
-dictionary as read-only.
-
-| Alias | Problem |
-|:---|:---|
-| `"LTDZ"` | `LTDZ1()` |
-| `"MMR5"` | `QV1(nvar = 100)` |
-| `"SLC1"` | `SLCDT1()` |
-"""
-const ALIASES = Dict{String, Tuple{String, NamedTuple}}(
-    "LTDZ" => ("LTDZ1", NamedTuple()),
-    "MMR5" => ("QV1", (nvar = 100,)),
-    "SLC1" => ("SLCDT1", NamedTuple()),
-)
-
-"""
     get_problem(name::AbstractString; kwargs...) -> MultiObjectiveProblem
 
 Construct the problem registered as `name`, passing `kwargs` to its
 constructor.
 
-`name` is a catalog name, as returned by [`get_problem_names`](@ref), or an
-alias listed in [`ALIASES`](@ref MultiObjectiveProblems.ALIASES). An alias
-supplies its own keyword arguments; those given in `kwargs` take precedence.
-The returned problem carries the catalog name, also when it was requested by
-an alias. An `ArgumentError` is thrown for an unknown name.
+The valid names are those returned by [`get_problem_names`](@ref), and the
+returned problem carries the requested name. An `ArgumentError` is thrown for
+an unknown name.
 
 # Examples
 ```julia
 using MultiObjectiveProblems
 
 prob = get_problem("ZDT1"; nvar = 10)
-prob = get_problem("MMR5")            # QV1(nvar = 100)
-prob = get_problem("MMR5"; nvar = 200)
 ```
 
 See also [`get_problem_names`](@ref), [`recommended_bounds`](@ref).
 """
 function get_problem(name::AbstractString; kwargs...)
-    problem_name, alias_kwargs = _resolve_name(name)
-    constructor = getfield(@__MODULE__, Symbol(problem_name))
-    return constructor(; alias_kwargs..., kwargs...)
+    haskey(META, name) || throw(ArgumentError("Unknown problem name: $name"))
+    constructor = getfield(@__MODULE__, Symbol(name))
+    return constructor(; kwargs...)
 end
-
-# Catalog name and constructor keywords for a catalog name or an alias.
-function _resolve_name(name::AbstractString)
-    problem_name = String(name)
-    haskey(META, problem_name) && return (problem_name, NamedTuple())
-    haskey(ALIASES, problem_name) && return ALIASES[problem_name]
-    throw(ArgumentError("Unknown problem name: $problem_name"))
-end
-
-# Boxes that an alias's own source assigns to it, returned by
-# `recommended_bounds(alias)` instead of the bounds of the catalog problem. The
-# problem returned by `get_problem(alias)` keeps the catalog bounds.
-const _ALIAS_RECOMMENDED_BOUNDS = Dict{String, Tuple{Float64, Float64}}(
-    "MMR5" => (-5.0, 5.0),  # Test 5 of MMR2008
-)
 
 # Finite boxes chosen by the package developers for the catalog problems whose
 # formulation declares no variable bounds, as `(lower, upper)` limits applied
@@ -114,6 +75,7 @@ const _RECOMMENDED_BOUNDS = Dict{String, Tuple{Float64, Float64}}(
     "PNR" => (-2.0, 2.0),
     "SK1" => (-100.0, 100.0),
     "SK2" => (-10.0, 10.0),
+    "SLC1" => (-5.0, 5.0),
     "SLC2" => (-100.0, 100.0),
     "SP1" => (-100.0, 100.0),
     "SSFYY2" => (-100.0, 100.0),
@@ -131,14 +93,9 @@ A recommended box is not part of the problem definition and does not guarantee
 feasibility, well-defined evaluations throughout the box, or proximity to the
 Pareto set.
 
-The `name` method accepts a catalog name or an alias (see
-[`get_problem`](@ref)) and uses the dimensions of `get_problem(name)`: the
-default dimensions for a catalog name, and those of the alias otherwise. An
-alias whose source gives its own box returns that box: `"MMR5"` returns
-``[-5,5]^{100}``, the box of Test 5 of [MMR2008](@cite), although
-`get_problem("MMR5")` keeps the bounds of `QV1`. The
-`prob` method returns vectors compatible with `prob.nvar`. An `ArgumentError`
-is thrown for an unknown name or when no box is available.
+The `name` method uses the default dimensions of the problem. The `prob` method
+returns vectors compatible with `prob.nvar`. An `ArgumentError` is thrown for
+an unknown name or when no box is available.
 
 # Examples
 ```julia
@@ -150,12 +107,7 @@ lower, upper = recommended_bounds(ZDT1(nvar = 10))
 
 See also [`filter_problems`](@ref), [`MultiObjectiveProblem`](@ref).
 """
-function recommended_bounds(name::AbstractString)
-    prob = get_problem(name)
-    limits = get(_ALIAS_RECOMMENDED_BOUNDS, String(name), nothing)
-    isnothing(limits) && return recommended_bounds(prob)
-    return (fill(limits[1], prob.nvar), fill(limits[2], prob.nvar))
-end
+recommended_bounds(name::AbstractString) = recommended_bounds(get_problem(name))
 
 function recommended_bounds(prob::MultiObjectiveProblem)
     isnothing(prob.bounds) || return (copy(prob.bounds[1]), copy(prob.bounds[2]))
@@ -214,6 +166,9 @@ has no matches.
 - `all_strictly_convex::Union{Nothing, Bool} = nothing`: whether all objectives
   are marked strictly convex. With `false`, require at least one to be marked
   not strictly convex.
+- `unique::Bool = false`: when two selected names are the same problem, as
+  recorded in the `same_as` field of [`ProblemMeta`](@ref), keep only the name
+  that `same_as` refers to. A problem selected under a single name is kept.
 
 Derivative registration does not guarantee differentiability at every point
 of a problem's domain. Consult the family documentation for restrictions.
@@ -233,6 +188,7 @@ using MultiObjectiveProblems
 filter_problems(name_pattern = r"^ZDT", max_nvar = 10)
 filter_problems(has_bounds = true, has_jacobian = true)
 filter_problems(any_strictly_convex = true, all_strictly_convex = false)
+filter_problems(unique = true)
 ```
 
 See also [`get_problem_names`](@ref), [`ProblemMeta`](@ref),
@@ -255,7 +211,8 @@ function filter_problems(;
     has_constraint_jacobian::Union{Nothing, Bool} = nothing,
     has_constraint_hessian::Union{Nothing, Bool} = nothing,
     any_strictly_convex::Union{Nothing, Bool} = nothing,
-    all_strictly_convex::Union{Nothing, Bool} = nothing
+    all_strictly_convex::Union{Nothing, Bool} = nothing,
+    unique::Bool = false
 )
     names = String[]
     strict_convexity_requested =
@@ -332,6 +289,12 @@ function filter_problems(;
         end
 
         push!(names, pname)
+    end
+
+    # Drop a repeated problem only when its counterpart was also selected.
+    if unique
+        selected = Set(names)
+        filter!(pname -> !(META[pname].same_as in selected), names)
     end
 
     return sort!(names)

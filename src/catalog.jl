@@ -41,7 +41,8 @@ constructor.
 
 The valid names are those returned by [`get_problem_names`](@ref), and the
 returned problem carries the requested name. An `ArgumentError` is thrown for
-an unknown name.
+an unknown name; its message suggests the catalog names that contain `name`,
+ignoring case.
 
 # Examples
 ```julia
@@ -53,9 +54,20 @@ prob = get_problem("ZDT1"; nvar = 10)
 See also [`get_problem_names`](@ref), [`recommended_bounds`](@ref).
 """
 function get_problem(name::AbstractString; kwargs...)
-    haskey(META, name) || throw(ArgumentError("Unknown problem name: $name"))
+    haskey(META, name) || throw(ArgumentError(_unknown_name_message(name)))
     constructor = getfield(@__MODULE__, Symbol(name))
     return constructor(; kwargs...)
+end
+
+# Suggest the catalog names that contain `name`, ignoring case ("LTDZ" -> "LTDZ1"),
+# unless there are too many to help.
+function _unknown_name_message(name::AbstractString)
+    similar_names = isempty(name) ? String[] :
+        sort!(filter(p -> occursin(lowercase(name), lowercase(p)), get_problem_names()))
+    hint = 1 <= length(similar_names) <= 10 ?
+        "Did you mean $(join(repr.(similar_names), ", ", " or "))?" :
+        "See `get_problem_names()` for the valid names."
+    return "Unknown problem name: $(repr(name)). $hint"
 end
 
 # Finite boxes chosen by the package developers for the catalog problems whose

@@ -22,7 +22,8 @@ and releases follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   objectives of `QV1` in the box `[-5, 5]^nvar`. The catalog now has 76
   problems.
 - `get_problem(name; kwargs...)` constructs a problem from its catalog name,
-  passing `kwargs` to the constructor.
+  passing `kwargs` to the constructor. For an unknown name, the error suggests
+  similar catalog names: `"LTDZ"` suggests `"LTDZ1"`.
 - `ProblemMeta` has a field `same_as`: the name of another catalog problem with
   the same default instance, or `nothing`. `MMR2` is marked as the same problem
   as `MOP6`; both were already in the catalog.

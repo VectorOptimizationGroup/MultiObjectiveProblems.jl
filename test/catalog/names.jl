@@ -21,6 +21,21 @@ using MultiObjectiveProblems
         @test_throws ArgumentError recommended_bounds("slc1")
     end
 
+    @testset "Suggestions for an unknown name" begin
+        message(name) = try
+            get_problem(name)
+            ""
+        catch error
+            sprint(showerror, error)
+        end
+        @test endswith(message("LTDZ"), "Unknown problem name: \"LTDZ\". Did you mean \"LTDZ1\"?")
+        @test endswith(message("slc1"), "Did you mean \"SLC1\"?")
+        @test endswith(message("Toi"), "Did you mean \"Toi10\", \"Toi4\", \"Toi8\" or \"Toi9\"?")
+        for name in ("missing", "", "1")   # no match, or too many
+            @test endswith(message(name), "See `get_problem_names()` for the valid names.")
+        end
+    end
+
     # Every exported constructor is in the catalog, except `LTDZ`, a shortcut for
     # `LTDZ1`: only `LTDZ1` is a catalog name.
     @testset "Exported constructors" begin

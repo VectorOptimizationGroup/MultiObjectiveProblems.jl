@@ -5,7 +5,7 @@ using MultiObjectiveProblems
 
 @testset "LTDZ naming and corrected formulation" begin
     canonical = LTDZ1()
-    alias = @test_deprecated LTDZ()
+    alias = LTDZ()
 
     @test canonical.name == "LTDZ1"
     @test alias.name == canonical.name

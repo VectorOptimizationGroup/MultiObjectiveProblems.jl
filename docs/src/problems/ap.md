@@ -4,6 +4,12 @@ This family comprises the `AP1`, `AP2`, `AP3`, and `AP4` constructors. All four
 problems are drawn from “A modified Quasi-Newton method for vector optimization
 problem” [AP2014](@cite).
 
+!!! note "Relation to the FDS family"
+    `AP4` has the same objectives as [`FDS`](@ref) with `nvar = 3`, a
+    non-default dimension of that constructor. The bounds differ:
+    ``[-10,10]^3`` for `AP4` and ``[-2,2]^3`` for `FDS`. They are separate
+    catalog problems. See the [FDS family](fds.md).
+
 ## Overview
 
 The table below shows the default dimensions and componentwise variable bounds
@@ -23,9 +29,6 @@ as follows:
 - `AP2`: `[:strictly_convex, :strictly_convex]`
 - `AP3`: `[:strictly_convex, :not_strictly_convex]`
 - `AP4`: `[:strictly_convex, :strictly_convex, :strictly_convex]`
-
-The objectives of `AP4` are those of [`FDS`](@ref) with `nvar = 3`, whose bounds
-are ``[-2,2]^3``.
 
 The first objective of `AP1`, `AP3` and `AP4` is a sum of fourth powers, one
 for each variable. It is strictly convex, and its Hessian is singular wherever

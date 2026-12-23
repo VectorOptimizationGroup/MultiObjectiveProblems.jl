@@ -4,6 +4,11 @@ This family is represented by the `FDS` constructor. The scalable test problem
 was introduced in "Newton's Method for Multiobjective Optimization"
 [FDS2009](@cite).
 
+!!! note "Relation to the AP family"
+    With `nvar = 3`, `FDS` has the same objectives as [`AP4`](@ref). The bounds
+    differ: ``[-2,2]^3`` for `FDS` and ``[-10,10]^3`` for `AP4`. They are
+    separate catalog problems. See the [AP family](ap.md).
+
 ## Overview
 
 `FDS(; nvar)` requires `nvar >= 1` and has `nobj = 3`; the default is
@@ -18,9 +23,6 @@ Svaiter are presented without explicit variable bounds. In their numerical
 experiments, the authors sampled starting points from ``[-2,2]^n`` and used the
 same interval as box constraints. The `FDS` constructor follows this experimental
 specification.
-
-With `nvar = 3`, the objectives are those of [`AP4`](@ref), whose bounds are
-``[-10,10]^3``.
 
 An analytical Jacobian and objective Hessians are registered. The
 catalog metadata classifies all three objectives as strictly convex

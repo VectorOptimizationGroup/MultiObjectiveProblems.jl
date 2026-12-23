@@ -3,9 +3,17 @@
 This family comprises `SLC1` and `SLC2`, Examples 1 and 2 of the technical
 report “The directed search method for unconstrained multi-objective
 optimization problems” by Oliver Schütze, Adriana Lara, and Carlos A. Coello
-Coello [SLC2010](@cite). `SLC1` has the objectives of [`SLCDT1`](@ref), the
-first example of Schütze, Laumanns, Coello Coello, Dellnitz, and Talbi
-[SLCDT2008](@cite), without its bounds.
+Coello [SLC2010](@cite).
+
+!!! note "Relation to the SLCDT family"
+    Both problems are related to those of Schütze, Laumanns, Coello Coello,
+    Dellnitz, and Talbi [SLCDT2008](@cite), implemented by the
+    [SLCDT family](slcdt.md). All four are separate catalog problems:
+
+    - `SLC1` has the objectives of [`SLCDT1`](@ref) and no registered bounds.
+    - `SLC2` has the first two objectives of [`SLCDT2`](@ref), accepts any
+      number of variables ``n \geq 2`` instead of ``n = 10``, and has no
+      registered bounds.
 
 ## Overview
 

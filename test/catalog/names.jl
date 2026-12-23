@@ -17,10 +17,12 @@ using MultiObjectiveProblems
         @test get_problem(SubString("ZDT1", 1, 4)).name == "ZDT1"
         @test_throws ArgumentError get_problem("missing")
         @test_throws ArgumentError get_problem("slc1")
+        @test_throws ArgumentError get_problem("LTDZ")
         @test_throws ArgumentError recommended_bounds("slc1")
     end
 
-    # Every exported constructor is in the catalog, except the deprecated name.
+    # Every exported constructor is in the catalog, except `LTDZ`, a shortcut for
+    # `LTDZ1`: only `LTDZ1` is a catalog name.
     @testset "Exported constructors" begin
         constructors = filter(Base.names(MultiObjectiveProblems)) do name
             object = getfield(MultiObjectiveProblems, name)

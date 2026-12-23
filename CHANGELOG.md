@@ -28,10 +28,6 @@ and releases follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   as `MOP6`; both were already in the catalog.
 - `filter_problems(unique = true)` returns repeated problems under one name.
 
-### Deprecated
-
-- `LTDZ()`: use `LTDZ1()`, the name in the catalog.
-
 ### Changed
 
 - `recommended_bounds(prob)` applies a recommended working box to every

@@ -5,10 +5,11 @@ problem originates in Equation (8) of “Combining Convergence and Diversity in
 Evolutionary Multiobjective Optimization” by Laumanns, Thiele, Deb, and
 Zitzler [Laumanns2002](@cite).
 
-The constructor name `LTDZ()` is deprecated; use `LTDZ1()`. Fliege, Drummond,
+The public `LTDZ()` constructor is an alias for `LTDZ1()`. Fliege, Drummond,
 and Svaiter refer to the benchmark as `LTDZ` [FDS2009](@cite), whereas Huband
 et al. assign it the catalog name `LTDZ1` [Huband2006](@cite). MultiObjectiveProblems.jl
-uses `LTDZ1`.
+uses `LTDZ1` as the canonical catalog identity while supporting both
+constructor names.
 
 !!! note "Source transcription and optimization convention"
     Equation (8) of Laumanns et al. is formulated for maximization and prints
@@ -19,7 +20,9 @@ uses `LTDZ1`.
 
 ## Overview
 
-`LTDZ1` has `nvar = 3` and `nobj = 3`. Its componentwise bounds are shown below.
+`LTDZ1` has `nvar = 3` and `nobj = 3`. The alias `LTDZ()` constructs the same
+canonical problem and therefore also reports `prob.name == "LTDZ1"`.
+Its componentwise bounds are shown below.
 
 | Problem | `nvar` | `nobj` | Lower bound | Upper bound |
 |:---|---:|---:|---:|---:|
@@ -31,8 +34,8 @@ metadata classifies all three objectives as not strictly convex
 
 ## Mathematical formulation
 
-The formulas below describe the minimization objectives implemented by
-`LTDZ1`. Let ``F:\mathbb{R}^3\to\mathbb{R}^3`` be defined by
+The formulas below describe the minimization objectives implemented by both
+constructors. Let ``F:\mathbb{R}^3\to\mathbb{R}^3`` be defined by
 ``F(x)=(f_1(x),f_2(x),f_3(x))``, where
 ``x=(x_1,x_2,x_3)\in[0,1]^3``. The objectives are
 
@@ -73,6 +76,8 @@ julia> huband_maximization_values = -values;
 julia> J = eval_jacobian(prob, x);
 
 julia> H = eval_hessian(prob, x);
+
+julia> same_prob = LTDZ();
 
 julia> (length(values), size(J), length(H), size(H[3]), length(huband_maximization_values))
 (3, (3, 3), 3, (3, 3), 3)

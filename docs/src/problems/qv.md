@@ -6,7 +6,7 @@ multiobjective genetic algorithm with applications to wing design"
 [QV1998](@cite). Huband et al. later reproduced the same formulation and
 parameter domain under the `QV1` name [Huband2006](@cite).
 
-!!! note "MMR5"
+!!! note "Relation to the MMR family"
     Test 5 of Miglierina, Molho, and Recchioni [MMR2008](@cite) has the
     objectives of `QV1`, with ``n = 100`` and the box ``[-5,5]^{100}``. It is a
     separate catalog problem, [`MMR5`](@ref), of the [MMR family](mmr.md).

@@ -50,9 +50,8 @@ singular where ``x_1 = 1``, and that of ``f_2`` where ``x_2 = -1``.
     a private communication of K. Witting and Hessel von Molo. `SLC1` therefore
     implements the formulation of [SLCDT2008](@cite).
 
-    The code associated with [LP2018](@cite) uses the exponential term
-    ``\lambda e^{-(x_1+x_2)^2}``. Values computed with that code are not
-    reproduced by `SLC1`.
+    Numerical results computed with the exponential term
+    ``\lambda e^{-(x_1+x_2)^2}`` are not reproduced by `SLC1`.
 
 ## Mathematical formulation
 

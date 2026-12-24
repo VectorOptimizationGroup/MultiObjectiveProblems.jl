@@ -4,12 +4,13 @@ The `MLF1` and `MLF2` constructors implement two test problems introduced by
 Molyneaux, Favrat, and Leyland [MLF2001](@cite). Huband et al. later cataloged
 both problems as `MLF1` and `MLF2` [Huband2006](@cite).
 
-!!! note "Corrected MLF1 formulation"
+!!! note "MLF1 formulation"
     Equation (2) of [MLF2001](@cite) prints the common factor as `1 * x/20`.
-    Huband et al. identify `MLF1` as containing a typographical error and give
-    the corrected factor ``1+x/20`` in Table XVI [Huband2006](@cite). `MLF1`
-    implements this corrected formulation, which is also consistent with the
-    objective amplitudes shown in Figures 3 and 4 of the original paper.
+    Huband et al. note that the printed formulation of `MLF1` appears to have a
+    typographical error and give the factor ``1+x/20`` in Table XVI
+    [Huband2006](@cite). `MLF1` implements the formulation of that table, which
+    is also consistent with the objective amplitudes shown in Figures 3 and 4
+    of the original paper.
 
 ## Overview
 

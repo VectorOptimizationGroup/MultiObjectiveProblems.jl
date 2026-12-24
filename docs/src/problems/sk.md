@@ -15,11 +15,11 @@ cataloged them under the `SK1` and `SK2` names in Table XVI
     origin. Values in the source maximization convention are obtained as
     `-eval_f(prob, x)`.
 
-!!! note "Corrected SK1 formulation"
-    Huband et al. identify the second objective of `SK1` as containing a
-    typographical error in [SK2002](@cite) and give the corrected formulation
-    in Table XVI [Huband2006](@cite). `SK1` implements the corrected version.
-    `SK2` requires no such correction.
+!!! note "SK1 formulation"
+    Huband et al. note that the second objective of `SK1` printed in
+    [SK2002](@cite) appears to have a typographical error and give a
+    formulation in Table XVI [Huband2006](@cite). `SK1` implements the
+    formulation of that table. `SK2` is not affected.
 
 ## Overview
 

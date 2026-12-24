@@ -16,8 +16,8 @@ objectives, gradients and Hessians for most problems of this catalog.
 The Julia Hessians were derived from the formulations documented in each
 family page and implemented with the help of AI coding agents (Claude Code).
 The Fortran file served as a cross-check wherever it has a block for the
-problem, not as the reference: where the two disagreed, the formulation of the
-package decided. Ten problems have no Hessian block in the Fortran file
+problem; the reference is the formulation documented in the family page. Ten
+problems have no Hessian block in the Fortran file
 (`AAS1`, `AAS2`, `DGO0`, `DTLZ1`–`DTLZ5`, `MHHM1`, `MMR2`); for those, the
 derivation stands on the verification below alone.
 

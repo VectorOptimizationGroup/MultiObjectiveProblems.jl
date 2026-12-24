@@ -6,21 +6,25 @@ problem” [AP2014](@cite).
 
 !!! note "Relation to the FDS family"
     `AP4` has the same objectives as [`FDS`](@ref) with `nvar = 3`, a
-    non-default dimension of that constructor. The bounds differ:
-    ``[-10,10]^3`` for `AP4` and ``[-2,2]^3`` for `FDS`. They are separate
-    catalog problems. See the [FDS family](fds.md).
+    non-default dimension of that constructor. The bounds differ: `AP4` has
+    none and `FDS` has ``[-2,2]^3``. They are separate catalog problems. See
+    the [FDS family](fds.md).
 
 ## Overview
 
-The table below shows the default dimensions and componentwise variable bounds
-for each constructor.
+All four problems have fixed dimensions and are unconstrained.
 
-| Problem | `nvar` | `nobj` | Lower bound | Upper bound |
-|:---|---:|---:|---:|---:|
-| `AP1` | 2 | 3 | -10.0 | 10.0 |
-| `AP2` | 1 | 2 | -100.0 | 100.0 |
-| `AP3` | 2 | 2 | -100.0 | 100.0 |
-| `AP4` | 3 | 3 | -10.0 | 10.0 |
+| Problem | `nvar` | `nobj` | Registered bounds | Recommended working box |
+|:---|---:|---:|:---|:---|
+| `AP1` | 2 | 3 | None | ``[-10,10]^2`` |
+| `AP2` | 1 | 2 | None | ``[-100,100]`` |
+| `AP3` | 2 | 2 | None | ``[-100,100]^2`` |
+| `AP4` | 3 | 3 | None | ``[-10,10]^3`` |
+
+The source states the problems without bounds [AP2014](@cite).
+[`recommended_bounds`](@ref) returns the boxes above, recommended by the
+package developers for experiments that need a bounded region; they are not
+part of the problems and are not stored in `prob.bounds`.
 
 Analytical Jacobians and Hessians are registered for all four constructors.
 The catalog metadata classifies the strict convexity of the objective functions

@@ -101,8 +101,8 @@ using MultiObjectiveProblems
     @test filter_problems(min_con_eq=1) == ["DD1"]
     @test filter_problems(min_con_ineq=1) == ["DD1"]
     @test filter_problems(has_bounds=false) ==
-          ["DD1", "FF1", "Hil1", "Lov1", "Lov2", "Lov3", "Lov4", "Lov5",
-           "MLF2", "PNR", "SK1", "SK2", "SLC1", "SLC2", "SP1", "SSFYY2"]
+          ["AP1", "AP2", "AP3", "AP4", "DD1", "FF1", "Hil1", "Lov1", "Lov2", "Lov3",
+           "Lov4", "Lov5", "MLF2", "PNR", "SK1", "SK2", "SLC1", "SLC2", "SP1", "SSFYY2"]
     @test filter_problems(has_constraint_jacobian=true) == ["DD1"]
     @test filter_problems(has_jacobian=false) == String[]
     @test filter_problems(has_hessian=false) == ["AAS1", "AAS2"]

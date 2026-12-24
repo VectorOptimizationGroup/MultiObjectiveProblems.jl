@@ -6,7 +6,7 @@ was introduced in "Newton's Method for Multiobjective Optimization"
 
 !!! note "Relation to the AP family"
     With `nvar = 3`, `FDS` has the same objectives as [`AP4`](@ref). The bounds
-    differ: ``[-2,2]^3`` for `FDS` and ``[-10,10]^3`` for `AP4`. They are
+    differ: ``[-2,2]^3`` for `FDS` and none for `AP4`. They are
     separate catalog problems. See the [AP family](ap.md).
 
 ## Overview

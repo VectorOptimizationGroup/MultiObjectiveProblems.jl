@@ -31,6 +31,11 @@ and releases follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Changed
 
+- `AP1`, `AP2`, `AP3` and `AP4` no longer register variable bounds: the source
+  states the four problems without bounds. `prob.bounds` is now `nothing` and
+  `has_bounds` is `false`; `recommended_bounds` returns the former boxes
+  (`[-10, 10]^n` for `AP1` and `AP4`, `[-100, 100]^n` for `AP2` and `AP3`).
+  `filter_problems(has_bounds = false)` now also returns these four problems.
 - `recommended_bounds(prob)` applies a recommended working box to every
   variable of `prob`, so it also works at non-default dimensions. Results for
   the existing problems are unchanged.

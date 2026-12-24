@@ -1,7 +1,7 @@
 AP3_meta = ProblemMeta(
     dimension = FixedDimension(2, 2),
     name = "AP3",
-    has_bounds = true,
+    has_bounds = false,
     has_jacobian = true,
     has_hessian = true,
     strict_convexity = [:strictly_convex, :not_strictly_convex],

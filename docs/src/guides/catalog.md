@@ -143,7 +143,7 @@ They are different problems, are not marked, and are all kept by
 |:---|:---|
 | `QV1`, `MMR5` | default `nvar` 16 and 100; bounds ``[-5.12,5.12]^n`` and ``[-5,5]^n`` |
 | `SLCDT1`, `SLC1` | bounds ``[-1.5,1.5]^2`` and none |
-| `FDS` with `nvar = 3`, `AP4` | default `nvar` 5 and 3; bounds ``[-2,2]^n`` and ``[-10,10]^3`` |
+| `FDS` with `nvar = 3`, `AP4` | default `nvar` 5 and 3; bounds ``[-2,2]^n`` and none |
 
 ## Obtain a box for an initial point
 

@@ -3,8 +3,9 @@
 
 Construct the fixed two-variable, three-objective `AP1` problem.
 
-The variables are bounded in `[-10, 10]^2`. An analytical Jacobian and objective
-Hessians are registered.
+The problem has no explicit variable bounds; `recommended_bounds` returns
+`[-10, 10]^2`, which is not a bound of the problem. An analytical Jacobian and
+objective Hessians are registered.
 """
 function AP1()
     meta = META["AP1"]
@@ -71,7 +72,6 @@ function AP1()
         m,
         (f1, f2, f3);
         name = meta.name,
-        bounds = (fill(-10.0, n), fill(10.0, n)),
         jacobian = (df1_dx, df2_dx, df3_dx),
         hessian = (h1, h2, h3),
     )
@@ -82,8 +82,9 @@ end
 
 Construct the fixed one-variable, two-objective `AP2` problem.
 
-The variable is bounded in `[-100, 100]`. An analytical Jacobian and objective
-Hessians are registered.
+The problem has no explicit variable bounds; `recommended_bounds` returns
+`[-100, 100]`, which is not a bound of the problem. An analytical Jacobian and
+objective Hessians are registered.
 """
 function AP2()
     meta = META["AP2"]
@@ -125,7 +126,6 @@ function AP2()
         m,
         (f1, f2);
         name = meta.name,
-        bounds = (fill(-100.0, n), fill(100.0, n)),
         jacobian = (df1_dx, df2_dx),
         hessian = (h1, h2),
     )
@@ -136,7 +136,8 @@ end
 
 Construct the fixed two-variable, two-objective `AP3` problem.
 
-The variables are bounded in `[-100, 100]^2`. An analytical Jacobian and
+The problem has no explicit variable bounds; `recommended_bounds` returns
+`[-100, 100]^2`, which is not a bound of the problem. An analytical Jacobian and
 objective Hessians are registered.
 """
 function AP3()
@@ -185,7 +186,6 @@ function AP3()
         m,
         (f1, f2);
         name = meta.name,
-        bounds = (fill(-100.0, n), fill(100.0, n)),
         jacobian = (df1_dx, df2_dx),
         hessian = (h1, h2),
     )
@@ -196,8 +196,9 @@ end
 
 Construct the fixed three-variable, three-objective `AP4` problem.
 
-The variables are bounded in `[-10, 10]^3`. An analytical Jacobian and objective
-Hessians are registered.
+The problem has no explicit variable bounds; `recommended_bounds` returns
+`[-10, 10]^3`, which is not a bound of the problem. An analytical Jacobian and
+objective Hessians are registered.
 """
 function AP4()
     meta = META["AP4"]
@@ -274,7 +275,6 @@ function AP4()
         m,
         (f1, f2, f3);
         name = meta.name,
-        bounds = (fill(-10.0, n), fill(10.0, n)),
         jacobian = (df1_dx, df2_dx, df3_dx),
         hessian = (h1, h2, h3),
     )

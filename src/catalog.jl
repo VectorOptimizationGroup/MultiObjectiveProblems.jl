@@ -75,6 +75,10 @@ end
 # to every variable. Each entry matches the working box documented on the
 # corresponding family page. None of them is a bound of the problem.
 const _RECOMMENDED_BOUNDS = Dict{String, Tuple{Float64, Float64}}(
+    "AP1" => (-10.0, 10.0),
+    "AP2" => (-100.0, 100.0),
+    "AP3" => (-100.0, 100.0),
+    "AP4" => (-10.0, 10.0),
     "DD1" => (-20.0, 20.0),
     "FF1" => (-1.0, 1.0),
     "Hil1" => (0.0, 1.0),

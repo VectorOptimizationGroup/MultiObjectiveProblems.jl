@@ -27,7 +27,7 @@ permissions:
   id-token: write # Codecov authenticates the upload through OIDC; no token secret.
 
 jobs:
-  # Families touched by the change (DEC-023): a family's own files select it,
+  # Families touched by the change: a family's own files select it,
   # shared code or an unmapped file selects all, documentation alone selects none.
   # Rules in .github/scripts/select_tests.py.
   detect:
@@ -69,7 +69,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          # Fast suite on every supported minor release (DEC-018).
+          # Fast suite on every supported minor release.
           - { version: "1.10", os: ubuntu-latest, fast: "1", coverage: false }
           - { version: "1.11", os: ubuntu-latest, fast: "1", coverage: false }
           - { version: "1.12", os: ubuntu-latest, fast: "1", coverage: false }

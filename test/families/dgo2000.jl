@@ -13,7 +13,7 @@ using MultiObjectiveProblems
           [20.25, 1.2057713659401] rtol = 1e-12
 end
 
-# DEC-022, R5: the second objective of DGO2 is not differentiable at the bounds
+# The second objective of DGO2 is not differentiable at the bounds
 # x₁ = ±9, where f₂' = x₁ / √(81 - x₁²) and f₂'' = 81 / (81 - x₁²)^(3/2) diverge.
 @testset "DGO Jacobian domain" begin
     prob = DGO2()

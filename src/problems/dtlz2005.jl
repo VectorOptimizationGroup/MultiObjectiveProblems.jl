@@ -3,7 +3,7 @@
 # respect to its own variable. Writes ∂²Φ into H[1:p, 1:p] (both symmetric
 # entries) and ∂Φ into D[1:p]; returns Φ. The products that leave out one or
 # two factors are built from prefix and suffix products, never by division, so
-# a vanishing factor (a box face) gives no 0/0 (DEC-021, DEC-022 R3).
+# a vanishing factor (a box face) gives no 0/0.
 function _dtlz_product_derivatives!(
     H::AbstractMatrix{T},
     D::AbstractVector{T},
@@ -58,7 +58,7 @@ end
 
 # Value and first and second derivatives of cos(x^α π/2) (`cosine = true`) or
 # sin(x^α π/2) for x ≥ 0, written without the removable 0·∞ of the chain rule
-# at x = 0 (DEC-022, R5 with R3). The callers throw before reaching the
+# at x = 0. The callers throw before reaching the
 # singular cases (cosine: α ∈ (0, 1) \ {1/2}; sine: α ∈ (0, 2) \ {1}).
 function _dtlz4_factor(x::T, α::T, cosine::Bool) where {T <: AbstractFloat}
     θ = x^α * π / T(2)
@@ -550,7 +550,7 @@ function DTLZ4(; k::Int = 10, nobj::Int = 3, alpha::Real = 100.0)
         df_i_dx = function (grad::AbstractVector{T}, x::AbstractVector{T}) where {T <: AbstractFloat}
             fill!(grad, zero(T))
             alpha_T = T(alpha)
-            # DEC-022, R5: at x_a = 0 the derivative of cos(x_a^α π/2) diverges
+            # At x_a = 0 the derivative of cos(x_a^α π/2) diverges
             # for α < 1/2, and that of sin(x_a^α π/2) for α < 1.
             if alpha_T < T(0.5)
                 for j in 1:(m-i)
@@ -590,7 +590,7 @@ function DTLZ4(; k::Int = 10, nobj::Int = 3, alpha::Real = 100.0)
                     other_prod *= sin(x[m-i+1]^alpha_T * π / T(2))
                 end
                 grad[j] = if iszero(x[j])
-                    # DEC-022, R5 with R3: α x^(α-1) sin(x^α π/2) is 0·∞ at
+                    # α x^(α-1) sin(x^α π/2) is 0·∞ at
                     # x = 0; its limit is π/4 for α = 1/2 and 0 for α > 1/2.
                     (one(T) + gx) * (-(π / T(2))) * (alpha_T == T(0.5) ? π / T(4) : zero(T)) * other_prod
                 else
@@ -620,7 +620,7 @@ function DTLZ4(; k::Int = 10, nobj::Int = 3, alpha::Real = 100.0)
     for i in 1:m
         d2f_i = function (H::AbstractMatrix{T}, x::AbstractVector{T}) where {T <: AbstractFloat}
             alpha_T = T(alpha)
-            # DEC-022, R5: at x_a = 0 the second derivative of cos(x_a^α π/2)
+            # At x_a = 0 the second derivative of cos(x_a^α π/2)
             # diverges for α ∈ (0, 1) \ {1/2}, and that of sin(x_a^α π/2) for
             # α ∈ (0, 2) \ {1}.
             if alpha_T < one(T) && alpha_T != T(0.5)

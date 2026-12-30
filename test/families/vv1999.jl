@@ -18,7 +18,7 @@ using MultiObjectiveProblems
 end
 
 # Points the generic Hessian check misses: the `exp(-r)` terms of MOP5 f3 need a
-# small `r`, and MOP2 is barely checked at the sampled point (FEAT-003).
+# small `r`, and MOP2 is barely checked at the sampled point.
 @testset "MOP Hessian spot checks" begin
     for (prob, x) in ((MOP5(), [1.3, -2.2]), (MOP5(), [0.4, 0.3]),
                       (MOP2(nvar = 4), [0.3, -0.2, 0.6, 0.1]),

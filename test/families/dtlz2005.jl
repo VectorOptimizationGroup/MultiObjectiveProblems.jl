@@ -54,12 +54,12 @@ end
     @test eval_f(dtlz4_default, x) == eval_f(dtlz4_explicit, x)
 end
 
-# DEC-022, R5: in DTLZ4, x[a]^alpha makes some derivatives undefined at the face
+# In DTLZ4, x[a]^alpha makes some derivatives undefined at the face
 # x[a] = 0. Row i has cos(π x[a]^α/2) for a ≤ nobj - i and sin(π x[a]^α/2) for
 # a = nobj - i + 1. At x[a] = 0, the Jacobian row diverges for α < 1/2
 # (cosine) or α < 1 (sine); the Hessian row for α ∈ (0, 1) \ {1/2} (cosine)
 # or α ∈ (0, 2) \ {1} (sine). The other values at the face are limits of
-# 0·∞ products, evaluated without NaN (R3).
+# 0·∞ products, evaluated without NaN.
 @testset "DTLZ4 Jacobian and Hessian domain" begin
     # nobj = 3, x[2] = 0: cosine factor of row 1, sine factor of row 2;
     # row 3 depends on x[1] only.
